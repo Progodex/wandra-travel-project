@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Travel DNA — Wandra</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,600;1,400;1,600&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{--sand:#F5EFE0;--terra:#C4622D;--terra-l:#E8855A;--deep:#1A1208;--brown:#5C3D1E;--gold:#D4A843;--muted:#9C8872;--sage:#7A8C6E;--sky:#A8C5D8;--lavender:#9B89C4;--coral:#E8855A;}
+body{font-family:'DM Sans',sans-serif;background:var(--deep);color:var(--sand);min-height:100vh;}
+body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.03'/%3E%3C/svg%3E");opacity:.6;}
+nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:1.1rem 3rem;display:flex;justify-content:space-between;align-items:center;background:rgba(26,18,8,.85);backdrop-filter:blur(20px);border-bottom:1px solid rgba(245,239,224,.06);}
+.logo{font-family:'Cormorant Garamond',serif;font-size:1.8rem;font-weight:600;color:var(--terra-l);text-decoration:none;}
+.logo span{font-style:italic;color:var(--sand);}
+.nb{background:rgba(245,239,224,.08);border:1px solid rgba(245,239,224,.12);color:var(--sand);padding:.45rem 1rem;border-radius:4px;font-size:.75rem;text-decoration:none;transition:all .2s;}
+.nb:hover{background:rgba(245,239,224,.15);}
+
+.page{max-width:1000px;margin:0 auto;padding:8rem 2rem 5rem;position:relative;z-index:1;}
+.page-header{text-align:center;margin-bottom:4rem;}
+.eyebrow{font-size:.7rem;text-transform:uppercase;letter-spacing:.14em;color:var(--gold);margin-bottom:1rem;}
+h1{font-family:'Cormorant Garamond',serif;font-size:clamp(2.8rem,5vw,4.5rem);font-weight:300;line-height:1.06;margin-bottom:1rem;}
+h1 em{font-style:italic;color:var(--terra-l);}
+.sub{color:rgba(245,239,224,.45);font-size:.95rem;line-height:1.8;max-width:460px;margin:0 auto;}
+
+/* QUIZ FLOW */
+#quiz-section{display:block;}
+#result-section{display:none;}
+
+.progress-bar{height:2px;background:rgba(245,239,224,.08);border-radius:1px;margin-bottom:3rem;}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--terra),var(--gold));border-radius:1px;transition:width .4s ease;}
+
+.question-card{background:rgba(245,239,224,.04);border:1px solid rgba(245,239,224,.08);border-radius:16px;padding:2.5rem;max-width:680px;margin:0 auto;}
+.q-num{font-size:.68rem;text-transform:uppercase;letter-spacing:.1em;color:rgba(245,239,224,.3);margin-bottom:1rem;}
+.q-text{font-family:'Cormorant Garamond',serif;font-size:1.8rem;font-weight:300;line-height:1.3;color:var(--sand);margin-bottom:2rem;}
+.options{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;}
+.opt{padding:1.1rem 1.3rem;border:1px solid rgba(245,239,224,.1);border-radius:10px;cursor:pointer;transition:all .22s;display:flex;align-items:center;gap:.8rem;background:rgba(245,239,224,.03);}
+.opt:hover{border-color:rgba(196,98,45,.4);background:rgba(196,98,45,.08);}
+.opt.selected{border-color:var(--terra);background:rgba(196,98,45,.15);}
+.opt-icon{font-size:1.4rem;flex-shrink:0;}
+.opt-text{font-size:.88rem;color:rgba(245,239,224,.7);line-height:1.4;}
+.q-nav{display:flex;justify-content:space-between;align-items:center;margin-top:2rem;}
+.q-btn{padding:.75rem 1.8rem;border-radius:6px;font-family:'DM Sans',sans-serif;font-size:.85rem;font-weight:500;cursor:pointer;border:none;transition:all .2s;}
+.q-btn.prev{background:rgba(245,239,224,.07);color:rgba(245,239,224,.5);border:1px solid rgba(245,239,224,.1);}
+.q-btn.next{background:var(--terra);color:#fff;}
+.q-btn.next:hover{background:var(--brown);}
+.q-btn:disabled{opacity:.35;cursor:not-allowed;}
+
+/* RADAR CHART */
+.result-grid{display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:start;}
+.dna-card{background:rgba(245,239,224,.04);border:1px solid rgba(245,239,224,.08);border-radius:16px;padding:2rem;text-align:center;}
+.dna-title{font-family:'Cormorant Garamond',serif;font-size:1.5rem;font-weight:600;color:var(--sand);margin-bottom:.3rem;}
+.dna-type{font-size:.8rem;color:var(--gold);text-transform:uppercase;letter-spacing:.08em;margin-bottom:1.5rem;}
+#radar-svg{width:100%;max-width:280px;margin:0 auto 1.5rem;display:block;}
+.share-btn{background:linear-gradient(135deg,var(--terra),var(--brown));color:#fff;border:none;padding:.8rem 2rem;border-radius:6px;font-family:'DM Sans',sans-serif;font-size:.85rem;font-weight:500;cursor:pointer;transition:all .2s;width:100%;}
+.share-btn:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(196,98,45,.4);}
+
+.scores-card{background:rgba(245,239,224,.04);border:1px solid rgba(245,239,224,.08);border-radius:16px;padding:2rem;}
+.scores-title{font-family:'Cormorant Garamond',serif;font-size:1.3rem;margin-bottom:1.5rem;color:var(--sand);}
+.score-row{margin-bottom:1.2rem;}
+.score-label{display:flex;justify-content:space-between;align-items:center;margin-bottom:.4rem;}
+.score-name{font-size:.82rem;font-weight:500;color:rgba(245,239,224,.7);}
+.score-val{font-size:.78rem;color:var(--gold);}
+.score-track{height:5px;background:rgba(245,239,224,.07);border-radius:3px;overflow:hidden;}
+.score-fill{height:100%;border-radius:3px;transition:width .8s cubic-bezier(.34,1.56,.64,1);}
+.personality-block{margin-top:1.5rem;padding:1.2rem;background:rgba(196,98,45,.08);border:1px solid rgba(196,98,45,.2);border-radius:8px;}
+.p-type{font-family:'Cormorant Garamond',serif;font-size:1.1rem;font-weight:600;color:var(--terra-l);margin-bottom:.5rem;}
+.p-desc{font-size:.82rem;color:rgba(245,239,224,.55);line-height:1.7;}
+.dest-recs{margin-top:1.5rem;}
+.dest-recs-title{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:rgba(245,239,224,.3);margin-bottom:.8rem;}
+.dest-chips{display:flex;flex-wrap:wrap;gap:.5rem;}
+.dest-chip{padding:.4rem .9rem;border-radius:100px;border:1px solid rgba(196,98,45,.25);background:rgba(196,98,45,.07);color:var(--terra-l);font-size:.78rem;cursor:pointer;transition:all .2s;}
+.dest-chip:hover{background:var(--terra);color:#fff;border-color:var(--terra);}
+.retake-btn{background:rgba(245,239,224,.07);border:1px solid rgba(245,239,224,.12);color:rgba(245,239,224,.55);padding:.7rem 1.5rem;border-radius:6px;font-family:'DM Sans',sans-serif;font-size:.82rem;cursor:pointer;margin-top:1.5rem;width:100%;transition:all .2s;}
+.retake-btn:hover{background:rgba(245,239,224,.12);}
+.toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%) translateY(80px);z-index:999;background:rgba(245,239,224,.95);color:var(--deep);padding:.7rem 1.4rem;border-radius:6px;font-size:.8rem;font-weight:500;transition:transform .3s;white-space:nowrap;}
+.toast.show{transform:translateX(-50%) translateY(0);}
+@media(max-width:700px){.options{grid-template-columns:1fr;}.result-grid{grid-template-columns:1fr;}.page{padding:7rem 1.5rem 4rem;}}
+</style>
+</head>
+<body>
+<nav>
+  <a class="logo" href="/">Wand<span>ra</span></a>
+  <a class="nb" href="/dashboard">← Dashboard</a>
+</nav>
+<div class="page">
+  <div class="page-header">
+    <div class="eyebrow">✦ Personality</div>
+    <h1>Your Travel <em>DNA</em></h1>
+    <p class="sub">8 questions. A unique hexagonal fingerprint of your travel soul — shareable, beautiful, and actually useful.</p>
+  </div>
+
+  <!-- QUIZ -->
+  <div id="quiz-section">
+    <div class="progress-bar"><div class="progress-fill" id="prog" style="width:12.5%"></div></div>
+    <div class="question-card" id="qcard">
+      <div class="q-num" id="q-num">Question 1 of 8</div>
+      <div class="q-text" id="q-text">Loading...</div>
+      <div class="options" id="q-opts"></div>
+      <div class="q-nav">
+        <button class="q-btn prev" id="q-prev" onclick="prevQ()" disabled>← Back</button>
+        <button class="q-btn next" id="q-next" onclick="nextQ()" disabled>Next →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div id="result-section">
+    <div class="result-grid">
+      <div class="dna-card">
+        <div class="dna-title" id="r-name">Your Travel DNA</div>
+        <div class="dna-type" id="r-type">✦ The Explorer</div>
+        <svg id="radar-svg" viewBox="0 0 280 280" xmlns="http://www.w3.org/2000/svg"></svg>
+        <button class="share-btn" onclick="shareResult()">Share My Travel DNA →</button>
+      </div>
+      <div class="scores-card">
+        <div class="scores-title">Your dimension scores</div>
+        <div id="score-bars"></div>
+        <div class="personality-block">
+          <div class="p-type" id="p-type-name">The Adventurous Wanderer</div>
+          <div class="p-desc" id="p-desc">Loading...</div>
+        </div>
+        <div class="dest-recs">
+          <div class="dest-recs-title">Destinations made for you</div>
+          <div class="dest-chips" id="dest-chips"></div>
+        </div>
+        <button class="retake-btn" onclick="retake()">↻ Retake quiz</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const DIMS=[
+  {key:'adventure',name:'Adventure',color:'#C4622D'},
+  {key:'culture',name:'Culture',color:'#D4A843'},
+  {key:'social',name:'Social',color:'#7A8C6E'},
+  {key:'luxury',name:'Luxury',color:'#A8C5D8'},
+  {key:'nature',name:'Nature',color:'#9B89C4'},
+  {key:'food',name:'Food',color:'#E8855A'},
+];
+const QUESTIONS=[
+  {text:'Your ideal day abroad starts with…',dim:'adventure',opts:[{icon:'☕',t:'A slow cafe breakfast, no plans',val:10},{icon:'🥾',t:'Sunrise hike to a viewpoint',val:90},{icon:'🛵',t:'Renting a motorbike and getting lost',val:70},{icon:'🎨',t:'A museum before the crowds',val:40}]},
+  {text:'What makes a meal truly memorable?',dim:'food',opts:[{icon:'🍜',t:'Street food eaten standing up',val:90},{icon:'🍷',t:'A long tasting menu with wine pairings',val:70},{icon:'🏠',t:'Cooked by a local family at their home',val:95},{icon:'🌅',t:'Wherever the view is most beautiful',val:40}]},
+  {text:'The perfect travel companion is…',dim:'social',opts:[{icon:'🤫',t:'Nobody — solo is the only way',val:10},{icon:'❤️',t:'My partner, our own world',val:40},{icon:'👯',t:'A group of 6+ friends',val:90},{icon:'🌍',t:'Strangers I meet along the way',val:70}]},
+  {text:'How do you pick accommodation?',dim:'luxury',opts:[{icon:'⛺',t:'Camping under the stars',val:10},{icon:'🏡',t:'Local guesthouse or homestay',val:30},{icon:'🏨',t:'Boutique hotel with character',val:65},{icon:'🏰',t:'The finest luxury resort available',val:95}]},
+  {text:'You have a free afternoon in Kyoto…',dim:'culture',opts:[{icon:'🎭',t:'Attend a traditional tea ceremony',val:95},{icon:'🛍',t:'Explore the local markets',val:65},{icon:'🧘',t:'Find a quiet temple garden and sit',val:70},{icon:'🚌',t:'Take a random bus to wherever it goes',val:50}]},
+  {text:'The landscape you dream of most…',dim:'nature',opts:[{icon:'🏔',t:'Snow-capped mountains',val:90},{icon:'🌊',t:'A wild, empty ocean beach',val:85},{icon:'🌿',t:'Dense jungle with hidden waterfalls',val:95},{icon:'🌆',t:'A glittering city skyline at night',val:20}]},
+  {text:'Your travel photography style…',dim:'culture',opts:[{icon:'📸',t:'I document every detail obsessively',val:85},{icon:'🧠',t:'I barely take photos — just memories',val:30},{icon:'🤳',t:'Posed shots for the aesthetic',val:60},{icon:'🎞',t:'Candid moments of real life',val:90}]},
+  {text:'At the end of a trip you feel…',dim:'adventure',opts:[{icon:'😴',t:'Exhausted and desperately need rest',val:90},{icon:'✨',t:'Recharged and transformed',val:80},{icon:'😊',t:'Satisfied — it was exactly enough',val:50},{icon:'😭',t:'Heartbroken it\'s over',val:65}]},
+];
+const PERSONALITIES=[
+  {name:'The Wild Soul',min:{adventure:70,nature:70},desc:'You live for raw, uncharted terrain. Comfort is a bonus, not a requirement. You\'ll remember the journey long after you\'ve forgotten the destination.',recs:['Patagonia','Iceland','Serengeti','Bhutan']},
+  {name:'The Culture Pilgrim',min:{culture:70,food:65},desc:'Every trip is a deep dive into another world\'s soul — its food, art, history, and people. You travel to understand, not just to see.',recs:['Kyoto','Istanbul','Rajasthan','Marrakech']},
+  {name:'The Luxury Nomad',min:{luxury:70},desc:'You believe beautiful surroundings sharpen every experience. You travel less often but go deeper, with every detail considered.',recs:['Maldives','Santorini','Tuscany','Amalfi']},
+  {name:'The Social Wanderer',min:{social:70,food:65},desc:'You collect people, not places. Your trips are shaped by who you meet — and the best ones end with lifelong friendships.',recs:['Bali','Barcelona','Rio','Bangkok']},
+  {name:'The Quiet Seeker',min:{},desc:'You travel to disappear. To find silence in a noisy world and return to yourself. The best views are the ones nobody else went to find.',recs:['Swiss Alps','Lofoten','Coorg','Faroe Islands']},
+];
+let curr=0,answers={},selIdx=null;
+function renderQ(){
+  const q=QUESTIONS[curr];
+  document.getElementById('q-num').textContent=`Question ${curr+1} of ${QUESTIONS.length}`;
+  document.getElementById('q-text').textContent=q.text;
+  document.getElementById('prog').style.width=((curr+1)/QUESTIONS.length*100)+'%';
+  const prev=answers[curr];
+  document.getElementById('q-opts').innerHTML=q.opts.map((o,i)=>`
+    <div class="opt${prev===i?' selected':''}" onclick="pick(${i})" data-i="${i}">
+      <span class="opt-icon">${o.icon}</span><span class="opt-text">${o.t}</span>
+    </div>`).join('');
+  selIdx=prev!==undefined?prev:null;
+  document.getElementById('q-prev').disabled=curr===0;
+  document.getElementById('q-next').disabled=selIdx===null;
+  document.getElementById('q-next').textContent=curr===QUESTIONS.length-1?'See My DNA →':'Next →';
+}
+function pick(i){
+  selIdx=i;answers[curr]=i;
+  document.querySelectorAll('.opt').forEach((el,j)=>el.classList.toggle('selected',j===i));
+  document.getElementById('q-next').disabled=false;
+}
+function nextQ(){if(selIdx===null)return;if(curr<QUESTIONS.length-1){curr++;renderQ();}else showResult();}
+function prevQ(){if(curr>0){curr--;renderQ();}}
+function showResult(){
+  // Calculate dimension scores
+  const scores={adventure:50,culture:50,social:50,luxury:50,nature:50,food:50};
+  QUESTIONS.forEach((q,qi)=>{
+    if(answers[qi]!==undefined){
+      const val=q.opts[answers[qi]].val;
+      scores[q.dim]=Math.round((scores[q.dim]+val)/2);
+    }
+  });
+  document.getElementById('quiz-section').style.display='none';
+  document.getElementById('result-section').style.display='block';
+  // Find personality
+  let matched=PERSONALITIES[PERSONALITIES.length-1];
+  for(const p of PERSONALITIES){
+    if(Object.entries(p.min).every(([k,v])=>scores[k]>=v)){matched=p;break;}
+  }
+  document.getElementById('r-name').textContent='Your Travel DNA';
+  document.getElementById('r-type').textContent='✦ '+matched.name;
+  document.getElementById('p-type-name').textContent=matched.name;
+  document.getElementById('p-desc').textContent=matched.desc;
+  document.getElementById('dest-chips').innerHTML=matched.recs.map(r=>`<span class="dest-chip" onclick="goDiscover('${r}')">${r}</span>`).join('');
+  // Score bars
+  document.getElementById('score-bars').innerHTML=DIMS.map(d=>`
+    <div class="score-row">
+      <div class="score-label"><span class="score-name">${d.name}</span><span class="score-val">${scores[d.key]}%</span></div>
+      <div class="score-track"><div class="score-fill" id="sf-${d.key}" style="width:0%;background:${d.color}"></div></div>
+    </div>`).join('');
+  setTimeout(()=>{DIMS.forEach(d=>{document.getElementById('sf-'+d.key).style.width=scores[d.key]+'%';});},100);
+  // Draw radar
+  drawRadar(scores);
+}
+function drawRadar(scores){
+  const svg=document.getElementById('radar-svg');
+  const cx=140,cy=140,r=100,n=6;
+  const vals=DIMS.map(d=>scores[d.key]/100);
+  const angles=DIMS.map((_,i)=>i*2*Math.PI/n-Math.PI/2);
+  // Grid lines
+  let html='';
+  [0.25,0.5,0.75,1].forEach(f=>{
+    const pts=angles.map(a=>`${cx+r*f*Math.cos(a)},${cy+r*f*Math.sin(a)}`).join(' ');
+    html+=`<polygon points="${pts}" fill="none" stroke="rgba(245,239,224,.08)" stroke-width="1"/>`;
+  });
+  // Axis lines
+  angles.forEach(a=>{html+=`<line x1="${cx}" y1="${cy}" x2="${cx+r*Math.cos(a)}" y2="${cy+r*Math.sin(a)}" stroke="rgba(245,239,224,.06)" stroke-width="1"/>`;});
+  // Data polygon
+  const pts=vals.map((v,i)=>`${cx+r*v*Math.cos(angles[i])},${cy+r*v*Math.sin(angles[i])}`).join(' ');
+  html+=`<polygon points="${pts}" fill="rgba(196,98,45,.25)" stroke="#C4622D" stroke-width="1.5"/>`;
+  // Dots & labels
+  vals.forEach((v,i)=>{
+    const x=cx+r*v*Math.cos(angles[i]),y=cy+r*v*Math.sin(angles[i]);
+    html+=`<circle cx="${x}" cy="${y}" r="4" fill="#D4A843"/>`;
+    const lx=cx+(r+18)*Math.cos(angles[i]),ly=cy+(r+18)*Math.sin(angles[i]);
+    html+=`<text x="${lx}" y="${ly+4}" text-anchor="middle" font-family="DM Sans" font-size="10" fill="rgba(245,239,224,.5)">${DIMS[i].name}</text>`;
+  });
+  svg.innerHTML=html;
+}
+function shareResult(){
+  if(navigator.share){navigator.share({title:'My Wandra Travel DNA',text:'I just discovered my travel personality! Check it out 🌍',url:window.location.href});}
+  else{navigator.clipboard.writeText(window.location.href).then(()=>toast('Link copied! Share your Travel DNA'));}
+}
+function goDiscover(r){window.location.href='/discover?q='+encodeURIComponent(r);}
+function retake(){curr=0;answers={};selIdx=null;document.getElementById('result-section').style.display='none';document.getElementById('quiz-section').style.display='block';renderQ();}
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500);}
+renderQ();
+</script>
+</body>
+</html>

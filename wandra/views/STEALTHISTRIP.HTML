@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Steal This Trip — Wandra</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,600;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{--sand:#F5EFE0;--cream:#FAF7F2;--terra:#C4622D;--terra-l:#E8855A;--deep:#1A1208;--brown:#5C3D1E;--gold:#D4A843;--muted:#9C8872;}
+body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--deep);min-height:100vh;}
+nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:1.1rem 3rem;display:flex;justify-content:space-between;align-items:center;background:rgba(250,247,242,.92);backdrop-filter:blur(20px);border-bottom:1px solid rgba(92,61,30,.1);}
+.logo{font-family:'Cormorant Garamond',serif;font-size:1.8rem;font-weight:600;color:var(--terra);text-decoration:none;}
+.logo span{font-style:italic;color:var(--deep);}
+.nb{background:var(--terra);color:#fff;padding:.45rem 1rem;border-radius:4px;font-size:.75rem;text-decoration:none;transition:background .2s;}
+.nb:hover{background:var(--brown);}
+.page{max-width:1100px;margin:0 auto;padding:8rem 2rem 5rem;}
+.hero{text-align:center;margin-bottom:3rem;}
+.eyebrow{font-size:.7rem;text-transform:uppercase;letter-spacing:.14em;color:var(--terra);margin-bottom:.8rem;}
+h1{font-family:'Cormorant Garamond',serif;font-size:clamp(2.5rem,5vw,4.2rem);font-weight:300;line-height:1.06;margin-bottom:.8rem;}
+h1 em{font-style:italic;color:var(--terra);}
+.sub{color:var(--muted);font-size:.9rem;line-height:1.8;max-width:440px;margin:0 auto 2rem;}
+/* Filter bar */
+.filter-bar{display:flex;gap:.6rem;flex-wrap:wrap;justify-content:center;margin-bottom:3rem;}
+.fb{padding:.5rem 1.1rem;border-radius:100px;border:1px solid rgba(92,61,30,.18);background:transparent;font-family:'DM Sans',sans-serif;font-size:.78rem;font-weight:500;color:var(--brown);cursor:pointer;transition:all .2s;}
+.fb.on,.fb:hover{background:var(--terra);color:#fff;border-color:var(--terra);}
+/* Trip cards */
+.trips-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;}
+.tc{background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 2px 16px rgba(26,18,8,.07);transition:transform .3s,box-shadow .3s;cursor:pointer;}
+.tc:hover{transform:translateY(-5px);box-shadow:0 16px 48px rgba(26,18,8,.12);}
+.tc-img{height:200px;background-size:cover;background-position:center;position:relative;}
+.tc-img::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,rgba(26,18,8,.7) 0%,transparent 55%);}
+.tc-dest{position:absolute;bottom:.9rem;left:1rem;z-index:1;font-family:'Cormorant Garamond',serif;font-size:1.3rem;font-weight:600;color:#fff;line-height:1.1;}
+.tc-dur{position:absolute;top:.8rem;left:.9rem;z-index:1;background:rgba(26,18,8,.6);color:rgba(255,255,255,.9);font-size:.68rem;padding:.2rem .6rem;border-radius:100px;backdrop-filter:blur(8px);}
+.tc-verified{position:absolute;top:.8rem;right:.9rem;z-index:1;background:rgba(212,168,67,.9);color:var(--deep);font-size:.65rem;font-weight:700;padding:.2rem .6rem;border-radius:100px;}
+.tc-body{padding:1.2rem;}
+.tc-author{display:flex;align-items:center;gap:.6rem;margin-bottom:.9rem;}
+.tc-avatar{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--terra),var(--brown));display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:600;color:#FAF7F2;flex-shrink:0;}
+.tc-name{font-size:.8rem;font-weight:500;color:var(--deep);}
+.tc-when{font-size:.7rem;color:var(--muted);}
+.tc-highlights{font-size:.78rem;color:var(--muted);line-height:1.6;margin-bottom:.9rem;}
+.tc-stats{display:flex;gap:1rem;margin-bottom:.9rem;}
+.tc-stat{font-size:.72rem;color:var(--muted);}
+.tc-stat strong{color:var(--terra);font-weight:500;}
+.tc-footer{display:flex;justify-content:space-between;align-items:center;border-top:1px solid rgba(92,61,30,.07);padding-top:.9rem;}
+.tc-cost{font-family:'Cormorant Garamond',serif;font-size:1.3rem;color:var(--terra);font-weight:600;}
+.tc-cost small{font-family:'DM Sans',sans-serif;font-size:.7rem;color:var(--muted);font-weight:400;}
+.steal-btn{background:var(--terra);color:#fff;border:none;padding:.5rem 1.1rem;border-radius:6px;font-family:'DM Sans',sans-serif;font-size:.75rem;font-weight:600;cursor:pointer;transition:all .2s;}
+.steal-btn:hover{background:var(--brown);transform:scale(1.04);}
+.likes-row{display:flex;align-items:center;gap:.5rem;font-size:.72rem;color:var(--muted);}
+.toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%) translateY(80px);z-index:999;background:var(--deep);color:var(--sand);padding:.7rem 1.4rem;border-radius:6px;font-size:.8rem;font-weight:500;transition:transform .3s;white-space:nowrap;}
+.toast.show{transform:translateX(-50%) translateY(0);}
+@media(max-width:900px){.trips-grid{grid-template-columns:1fr 1fr;}.page{padding:7rem 1.5rem 4rem;}}
+@media(max-width:560px){.trips-grid{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<nav>
+  <a class="logo" href="/">Wand<span>ra</span></a>
+  <a class="nb" href="/dashboard">My Trips</a>
+</nav>
+<div class="page">
+  <div class="hero">
+    <div class="eyebrow">✦ Community</div>
+    <h1>Steal <em>this trip</em></h1>
+    <p class="sub">Real itineraries from real travellers, with actual costs. Find one you love and clone it to your planner in one click.</p>
+  </div>
+  <div class="filter-bar">
+    <button class="fb on" onclick="filter('all',this)">All trips</button>
+    <button class="fb" onclick="filter('beach',this)">🏖 Beach</button>
+    <button class="fb" onclick="filter('culture',this)">🏛 Culture</button>
+    <button class="fb" onclick="filter('adventure',this)">🥾 Adventure</button>
+    <button class="fb" onclick="filter('budget',this)">💰 Under ₹50k</button>
+    <button class="fb" onclick="filter('luxury',this)">✦ Luxury</button>
+    <button class="fb" onclick="filter('solo',this)">🧳 Solo</button>
+  </div>
+  <div class="trips-grid" id="grid"></div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const TRIPS=[
+  {dest:'Kyoto & Tokyo',country:'Japan',img:'https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?w=600&q=80',dur:'10 days',author:'Priya M.',city:'Mumbai',when:'Apr 2025',cost:'₹1,42,000',perPax:true,tags:['culture','budget'],verified:true,highlights:'Fushimi Inari at 5am before crowds. Shinkansen to Tokyo day 6. TeamLab Planets. Shibuya crossing at night.',stats:{stays:6,activities:14,meals:28},likes:342},
+  {dest:'Bali',country:'Indonesia',img:'https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=600&q=80',dur:'9 days',author:'Arjun & Sneha',city:'Bangalore',when:'Jun 2025',cost:'₹68,000',perPax:true,tags:['beach','budget'],verified:true,highlights:'Canggu villa for 5 days (₹2,800/night). Tegallalang rice terraces at sunrise. Uluwatu temple sunset. Cooking class in Ubud.',stats:{stays:3,activities:11,meals:22},likes:218},
+  {dest:'Maldives',country:'Indian Ocean',img:'https://images.unsplash.com/photo-1514282401047-d79a71a590e8?w=600&q=80',dur:'6 days',author:'Rahul & Divya',city:'Delhi',when:'Nov 2024',cost:'₹2,85,000',perPax:true,tags:['beach','luxury'],verified:true,highlights:'Overwater villa at Cora Cora. Bioluminescent beach at night. Snorkelling with manta rays. Champagne sunset on sandbank.',stats:{stays:1,activities:8,meals:18},likes:504},
+  {dest:'Patagonia',country:'Argentina',img:'https://images.unsplash.com/photo-1531761535209-83ab2f5cb340?w=600&q=80',dur:'12 days',author:'Vikram R.',city:'Pune',when:'Jan 2025',cost:'₹1,95,000',perPax:false,tags:['adventure','solo'],verified:false,highlights:'W-Trek in Torres del Paine over 4 days. Wild camping x2. Glacier Perito Moreno up close. Solo — safest I\'ve ever felt.',stats:{stays:5,activities:9,meals:20},likes:189},
+  {dest:'Rajasthan',country:'India',img:'https://images.unsplash.com/photo-1548013146-72479768bada?w=600&q=80',dur:'8 days',author:'Meera P.',city:'Chennai',when:'Dec 2024',cost:'₹22,000',perPax:true,tags:['culture','budget'],verified:true,highlights:'Jaipur havelis. Jodhpur rooftop dinners. Jaisalmer desert camp under stars. Only ₹22k for the whole trip (excl. flights).',stats:{stays:4,activities:16,meals:26},likes:671},
+  {dest:'Swiss Alps',country:'Switzerland',img:'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&q=80',dur:'7 days',author:'Karan B.',city:'Hyderabad',when:'Feb 2025',cost:'₹3,40,000',perPax:true,tags:['adventure','luxury'],verified:true,highlights:'Swiss Pass for all trains. Jungfraujoch "Top of Europe". Ski day at Grindelwald. Stayed in Interlaken boutique hotel.',stats:{stays:3,activities:10,meals:20},likes:293},
+  {dest:'Chiang Mai',country:'Thailand',img:'https://images.unsplash.com/photo-1528181304800-259b08848526?w=600&q=80',dur:'7 days',author:'Ananya T.',city:'Mumbai',when:'Mar 2025',cost:'₹35,000',perPax:true,tags:['culture','budget','solo'],verified:false,highlights:'Elephant sanctuary (ethical). Night market food x3. Doi Inthanon hike. Muay Thai lesson. Spent ₹35k including flights!',stats:{stays:2,activities:12,meals:24},likes:445},
+  {dest:'Santorini',country:'Greece',img:'https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?w=600&q=80',dur:'5 days',author:'Ishaan & Aisha',city:'Delhi',when:'Sep 2025',cost:'₹1,68,000',perPax:true,tags:['beach','luxury'],verified:true,highlights:'Cave suite in Oia. Catamaran sunset cruise. Wine tasting in Pyrgos. Avoided July crowds by going September.',stats:{stays:2,activities:7,meals:15},likes:382},
+  {dest:'Iceland',country:'Nordic',img:'https://images.unsplash.com/photo-1539622106114-e0df812097eb?w=600&q=80',dur:'10 days',author:'Rohan N.',city:'Bangalore',when:'Oct 2024',cost:'₹2,20,000',perPax:true,tags:['adventure','solo'],verified:true,highlights:'Aurora borealis x3 nights. Blue Lagoon (pre-booked). Skógafoss frozen waterfall. Solo road trip — rented a campervan.',stats:{stays:4,activities:13,meals:28},likes:527},
+];
+let current='all';
+function filter(type,btn){
+  current=type;
+  document.querySelectorAll('.fb').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  render();
+}
+function render(){
+  const filtered=current==='all'?TRIPS:TRIPS.filter(t=>t.tags.includes(current));
+  document.getElementById('grid').innerHTML=filtered.map(t=>`
+    <div class="tc">
+      <div class="tc-img" style="background-image:url('${t.img}')">
+        <span class="tc-dur">⏱ ${t.dur}</span>
+        ${t.verified?'<span class="tc-verified">✓ Verified</span>':''}
+        <div class="tc-dest">${t.dest}<br><small style="font-family:'DM Sans';font-size:.75rem;opacity:.7">${t.country}</small></div>
+      </div>
+      <div class="tc-body">
+        <div class="tc-author">
+          <div class="tc-avatar">${t.author.split(' ').map(n=>n[0]).join('')}</div>
+          <div><div class="tc-name">${t.author} · ${t.city}</div><div class="tc-when">${t.when}</div></div>
+        </div>
+        <div class="tc-highlights">${t.highlights}</div>
+        <div class="tc-stats">
+          <div class="tc-stat">🏨 <strong>${t.stats.stays}</strong> stays</div>
+          <div class="tc-stat">🎭 <strong>${t.stats.activities}</strong> activities</div>
+          <div class="tc-stat">🍜 <strong>${t.stats.meals}</strong> meals</div>
+        </div>
+        <div class="tc-footer">
+          <div>
+            <div class="tc-cost">${t.cost} ${t.perPax?'<small>/person</small>':''}</div>
+            <div class="likes-row">♥ ${t.likes} saved this trip</div>
+          </div>
+          <button class="steal-btn" onclick="steal('${t.dest}')">Steal Trip →</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+function steal(dest){
+  fetch('/api/trips',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'include',
+    body:JSON.stringify({title:dest+' (Cloned)',destination:dest,status:'planning'})})
+    .then(r=>r.json())
+    .then(d=>{
+      if(d.ok) showToast('✦ Trip cloned to your planner!');
+      else showToast('Sign in to save this trip →');
+    }).catch(()=>showToast('Sign in to save this trip →'));
+}
+function showToast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2800);}
+render();
+</script>
+</body>
+</html>

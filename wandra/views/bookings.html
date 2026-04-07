@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Bookings & Expenses — Wandra</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,600;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{--sand:#F5EFE0;--cream:#FAF7F2;--terra:#C4622D;--terra-light:#E8855A;--deep:#1A1208;--brown:#5C3D1E;--gold:#D4A843;--muted:#9C8872;--ok:#4A8C5C;--err:#D94040;--white:#fff;}
+body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--deep);min-height:100vh;display:flex;}
+
+/* SIDEBAR — same as dashboard */
+.sidebar{width:240px;min-width:240px;background:var(--deep);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:100;}
+.sidebar-logo{padding:1.8rem 1.5rem 1.2rem;border-bottom:1px solid rgba(245,239,224,.07);}
+.logo-link{font-family:'Cormorant Garamond',serif;font-size:1.8rem;font-weight:600;color:var(--terra-light);text-decoration:none;}
+.logo-link span{font-style:italic;color:var(--sand);}
+.sidebar-user{padding:1.1rem 1.5rem;border-bottom:1px solid rgba(245,239,224,.07);display:flex;align-items:center;gap:.8rem;}
+.user-avatar{width:34px;height:34px;border-radius:50%;background:var(--terra);display:flex;align-items:center;justify-content:center;font-size:.9rem;font-weight:600;color:var(--white);flex-shrink:0;}
+.user-name{font-size:.8rem;font-weight:500;color:var(--sand);}
+.user-tier{font-size:.62rem;color:var(--gold);}
+.sidebar-nav{flex:1;padding:.8rem 0;overflow-y:auto;}
+.nav-label{padding:.5rem 1.5rem .3rem;font-size:.6rem;text-transform:uppercase;letter-spacing:.12em;color:rgba(245,239,224,.25);}
+.nav-item{display:flex;align-items:center;gap:.8rem;padding:.6rem 1.5rem;color:rgba(245,239,224,.5);text-decoration:none;font-size:.8rem;cursor:pointer;border-left:2px solid transparent;transition:all .2s;}
+.nav-item:hover{color:var(--sand);background:rgba(245,239,224,.04);}
+.nav-item.active{color:var(--sand);background:rgba(196,98,45,.14);border-left-color:var(--terra);}
+.nav-icon{font-size:.9rem;width:18px;text-align:center;}
+.sidebar-bottom{padding:1rem 1.5rem;border-top:1px solid rgba(245,239,224,.07);}
+.logout-btn{display:flex;align-items:center;gap:.6rem;color:rgba(245,239,224,.35);font-size:.8rem;cursor:pointer;transition:color .2s;background:none;border:none;font-family:'DM Sans',sans-serif;}
+.logout-btn:hover{color:var(--terra-light);}
+
+/* MAIN */
+.main{margin-left:240px;flex:1;display:flex;flex-direction:column;}
+.topbar{background:var(--white);border-bottom:1px solid rgba(92,61,30,.08);padding:1.1rem 2.5rem;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:50;}
+.topbar-title{font-family:'Cormorant Garamond',serif;font-size:1.5rem;font-weight:600;}
+.topbar-btn{background:var(--terra);color:var(--white);border:none;padding:.6rem 1.4rem;border-radius:4px;font-family:'DM Sans',sans-serif;font-size:.8rem;font-weight:500;cursor:pointer;transition:background .2s;}
+.topbar-btn:hover{background:var(--brown);}
+.content{padding:2.5rem;flex:1;}
+
+/* TABS */
+.tab-bar{display:flex;gap:0;border-bottom:1px solid rgba(92,61,30,.1);margin-bottom:2rem;}
+.tab{padding:.7rem 1.6rem;border:none;background:none;font-family:'DM Sans',sans-serif;font-size:.82rem;font-weight:500;cursor:pointer;border-bottom:2px solid transparent;color:var(--muted);transition:all .2s;margin-bottom:-1px;}
+.tab.active{color:var(--terra);border-bottom-color:var(--terra);}
+.tab-panel{display:none;}
+.tab-panel.active{display:block;}
+
+/* CARDS */
+.card{background:var(--white);border-radius:10px;box-shadow:0 2px 16px rgba(26,18,8,.06);overflow:hidden;margin-bottom:1.5rem;}
+.card-header{padding:1.1rem 1.5rem;border-bottom:1px solid rgba(92,61,30,.07);display:flex;justify-content:space-between;align-items:center;}
+.card-title{font-size:.88rem;font-weight:600;}
+.card-action{font-size:.75rem;color:var(--terra);cursor:pointer;background:none;border:none;font-family:'DM Sans',sans-serif;}
+.card-body{padding:1.4rem;}
+
+/* BOOKINGS */
+.booking-card{border:1px solid rgba(92,61,30,.1);border-radius:8px;padding:1.2rem;margin-bottom:.8rem;display:flex;gap:1.2rem;align-items:flex-start;transition:box-shadow .2s;}
+.booking-card:hover{box-shadow:0 4px 20px rgba(26,18,8,.08);}
+.booking-icon{width:44px;height:44px;min-width:44px;border-radius:8px;background:rgba(196,98,45,.1);display:flex;align-items:center;justify-content:center;font-size:1.2rem;}
+.booking-info{flex:1;}
+.booking-ref{font-size:.68rem;font-family:monospace;color:var(--gold);background:rgba(212,168,67,.08);padding:.15rem .5rem;border-radius:3px;margin-bottom:.3rem;display:inline-block;}
+.booking-dest{font-size:.95rem;font-weight:600;color:var(--deep);}
+.booking-meta{font-size:.75rem;color:var(--muted);margin-top:.2rem;display:flex;gap:1rem;flex-wrap:wrap;}
+.booking-price{font-family:'Cormorant Garamond',serif;font-size:1.4rem;color:var(--terra);font-weight:600;white-space:nowrap;}
+.status-pill{font-size:.65rem;padding:.2rem .6rem;border-radius:100px;font-weight:500;}
+.status-pill.confirmed{background:rgba(74,140,92,.1);color:var(--ok);}
+.status-pill.pending{background:rgba(212,168,67,.1);color:var(--gold);}
+.status-pill.cancelled{background:rgba(217,64,64,.08);color:var(--err);}
+
+/* EXPENSE TRACKER */
+.expense-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:1.5rem;}
+.exp-stat{background:var(--sand);border-radius:8px;padding:1.1rem;text-align:center;}
+.exp-stat-val{font-family:'Cormorant Garamond',serif;font-size:1.8rem;font-weight:600;color:var(--terra);}
+.exp-stat-label{font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-top:.2rem;}
+.trip-selector{width:100%;padding:.75rem 1rem;border:1px solid rgba(92,61,30,.18);border-radius:6px;font-family:'DM Sans',sans-serif;font-size:.88rem;color:var(--deep);background:var(--white);outline:none;margin-bottom:1.2rem;}
+.trip-selector:focus{border-color:var(--terra);}
+.add-expense-form{display:grid;grid-template-columns:1.5fr 2fr 1fr 1fr auto;gap:.6rem;align-items:end;margin-bottom:1.2rem;}
+.exp-input,.exp-select{padding:.7rem .9rem;border:1px solid rgba(92,61,30,.18);border-radius:5px;font-family:'DM Sans',sans-serif;font-size:.82rem;color:var(--deep);background:var(--white);outline:none;}
+.exp-input:focus,.exp-select:focus{border-color:var(--terra);}
+.add-exp-btn{background:var(--terra);color:var(--white);border:none;padding:.7rem 1.1rem;border-radius:5px;font-family:'DM Sans',sans-serif;font-size:.82rem;cursor:pointer;white-space:nowrap;transition:background .2s;}
+.add-exp-btn:hover{background:var(--brown);}
+.expense-list{display:flex;flex-direction:column;gap:.4rem;}
+.exp-item{display:flex;align-items:center;gap:1rem;padding:.65rem;border-radius:6px;background:var(--cream);}
+.exp-cat-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.exp-item-desc{flex:1;font-size:.82rem;font-weight:500;color:var(--deep);}
+.exp-item-cat{font-size:.7rem;color:var(--muted);}
+.exp-item-amount{font-size:.92rem;color:var(--terra);font-weight:500;}
+.exp-del{background:none;border:none;color:var(--muted);cursor:pointer;font-size:.8rem;transition:color .2s;}
+.exp-del:hover{color:var(--err);}
+
+/* CATEGORIES */
+.cat-breakdown{display:flex;flex-direction:column;gap:.6rem;margin-top:.8rem;}
+.cat-row{display:flex;align-items:center;gap:.8rem;}
+.cat-name{width:90px;font-size:.75rem;color:var(--muted);}
+.cat-bar{flex:1;height:6px;background:rgba(92,61,30,.08);border-radius:3px;overflow:hidden;}
+.cat-fill{height:100%;border-radius:3px;transition:width .5s ease;}
+.cat-val{font-size:.72rem;color:var(--muted);width:60px;text-align:right;}
+
+/* NEW BOOKING FORM */
+.booking-form{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+.booking-form.full{grid-column:span 2;}
+.form-group{display:flex;flex-direction:column;gap:.3rem;}
+.form-group.full{grid-column:span 2;}
+.form-label{font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;color:var(--brown);font-weight:500;}
+.form-ctrl{padding:.78rem 1rem;border:1px solid rgba(92,61,30,.18);border-radius:5px;font-family:'DM Sans',sans-serif;font-size:.88rem;color:var(--deep);background:var(--white);outline:none;}
+.form-ctrl:focus{border-color:var(--terra);}
+.submit-booking{background:var(--terra);color:var(--white);border:none;padding:.9rem 2rem;border-radius:5px;font-family:'DM Sans',sans-serif;font-size:.88rem;font-weight:500;cursor:pointer;margin-top:.5rem;grid-column:span 2;transition:background .2s;}
+.submit-booking:hover{background:var(--brown);}
+
+/* EMPTY STATE */
+.empty{text-align:center;padding:3rem 1rem;color:var(--muted);}
+.empty-icon{font-size:2.5rem;margin-bottom:.6rem;}
+
+/* TOAST */
+.toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%) translateY(80px);z-index:9999;background:var(--deep);color:var(--sand);padding:.9rem 1.6rem;border-radius:6px;font-size:.82rem;display:flex;align-items:center;gap:.6rem;box-shadow:0 8px 32px rgba(0,0,0,.15);transition:transform .3s ease;white-space:nowrap;}
+.toast.show{transform:translateX(-50%) translateY(0);}
+
+/* CATEGORY COLORS */
+.food{background:#E8855A;}.transport{background:#D4A843;}.hotel{background:#7A8C6E;}.activities{background:#3A7BD5;}.shopping{background:#9B59B6;}.health{background:#E74C3C;}.other{background:#9C8872;}
+
+@media(max-width:900px){.sidebar{display:none;}.main{margin-left:0;}.add-expense-form{grid-template-columns:1fr 1fr;}.booking-form{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+
+<nav class="sidebar">
+  <div class="sidebar-logo"><a class="logo-link" href="/">Wand<span>ra</span></a></div>
+  <div class="sidebar-user">
+    <div class="user-avatar" id="side-avatar">?</div>
+    <div><div class="user-name" id="side-name">…</div><div class="user-tier" id="side-tier">✦ Explorer</div></div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-label">Main</div>
+    <a class="nav-item" href="/dashboard"><span class="nav-icon">🏠</span>Overview</a>
+    <a class="nav-item active" href="/bookings"><span class="nav-icon">🎫</span>Bookings</a>
+    <div class="nav-label">Explore</div>
+    <a class="nav-item" href="/"><span class="nav-icon">🌍</span>Back to Site</a>
+  </nav>
+  <div class="sidebar-bottom">
+    <button class="logout-btn" onclick="logout()"><span>⬡</span> Sign Out</button>
+  </div>
+</nav>
+
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-title">Bookings & Expenses</div>
+    <button class="topbar-btn" onclick="showAddBooking()">+ New Booking</button>
+  </div>
+
+  <div class="content">
+    <div class="tab-bar">
+      <button class="tab active" onclick="switchTab('bookings',this)">🎫 My Bookings</button>
+      <button class="tab" onclick="switchTab('expenses',this)">💰 Expense Tracker</button>
+      <button class="tab" onclick="switchTab('new-booking',this)">+ Add Booking</button>
+    </div>
+
+    <!-- BOOKINGS TAB -->
+    <div class="tab-panel active" id="tab-bookings">
+      <div class="card">
+        <div class="card-header"><span class="card-title">All Bookings</span><span id="booking-count" style="font-size:.75rem;color:var(--muted)"></span></div>
+        <div class="card-body" id="bookings-list">
+          <div class="empty"><div class="empty-icon">🎫</div>No bookings yet. Create your first one!</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EXPENSES TAB -->
+    <div class="tab-panel" id="tab-expenses">
+      <div class="card">
+        <div class="card-header"><span class="card-title">Trip Expense Tracker</span></div>
+        <div class="card-body">
+          <select class="trip-selector" id="trip-select" onchange="loadExpenses()">
+            <option value="">— Select a trip to track expenses —</option>
+          </select>
+          <div id="expense-content" style="display:none">
+            <div class="expense-stats">
+              <div class="exp-stat"><div class="exp-stat-val" id="exp-budget">₹0</div><div class="exp-stat-label">Trip Budget</div></div>
+              <div class="exp-stat"><div class="exp-stat-val" id="exp-spent">₹0</div><div class="exp-stat-label">Total Spent</div></div>
+              <div class="exp-stat"><div class="exp-stat-val" id="exp-remaining">₹0</div><div class="exp-stat-label">Remaining</div></div>
+            </div>
+            <div style="height:6px;background:rgba(92,61,30,.08);border-radius:3px;margin-bottom:1.5rem;overflow:hidden;">
+              <div id="budget-bar" style="height:100%;background:linear-gradient(90deg,var(--terra),var(--gold));border-radius:3px;width:0;transition:width .6s ease;"></div>
+            </div>
+            <div class="add-expense-form">
+              <select class="exp-select" id="exp-cat">
+                <option value="Food">🍜 Food</option>
+                <option value="Transport">🚌 Transport</option>
+                <option value="Hotel">🏨 Hotel</option>
+                <option value="Activities">🎭 Activities</option>
+                <option value="Shopping">🛍 Shopping</option>
+                <option value="Health">💊 Health</option>
+                <option value="Other">📦 Other</option>
+              </select>
+              <input class="exp-input" id="exp-desc" placeholder="Description…"/>
+              <input class="exp-input" id="exp-amount" type="number" placeholder="Amount (₹)" min="1"/>
+              <input class="exp-input" id="exp-date" type="date"/>
+              <button class="add-exp-btn" onclick="addExpense()">Add ＋</button>
+            </div>
+            <div id="expense-list" class="expense-list"></div>
+            <div id="category-breakdown" style="margin-top:1.2rem;display:none">
+              <div style="font-size:.8rem;font-weight:600;color:var(--deep);margin-bottom:.6rem">Spending by Category</div>
+              <div class="cat-breakdown" id="cat-bars"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- NEW BOOKING TAB -->
+    <div class="tab-panel" id="tab-new-booking">
+      <div class="card">
+        <div class="card-header"><span class="card-title">Create New Booking</span></div>
+        <div class="card-body">
+          <form class="booking-form" onsubmit="saveBooking(event)">
+            <div class="form-group"><label class="form-label">Booking Type</label>
+              <select class="form-ctrl" id="b-type">
+                <option value="Flight">✈ Flight</option>
+                <option value="Hotel">🏨 Hotel</option>
+                <option value="Activity">🎭 Activity / Tour</option>
+                <option value="Train">🚆 Train</option>
+                <option value="Car">🚗 Car Rental</option>
+                <option value="Cruise">🚢 Cruise</option>
+                <option value="Other">📦 Other</option>
+              </select>
+            </div>
+            <div class="form-group"><label class="form-label">Link to Trip (optional)</label>
+              <select class="form-ctrl" id="b-trip"><option value="">— None —</option></select>
+            </div>
+            <div class="form-group full"><label class="form-label">Destination</label><input class="form-ctrl" id="b-dest" placeholder="e.g. Kyoto, Japan" required/></div>
+            <div class="form-group"><label class="form-label">Provider / Airline</label><input class="form-ctrl" id="b-provider" placeholder="e.g. IndiGo, Marriott"/></div>
+            <div class="form-group"><label class="form-label">Amount (₹)</label><input class="form-ctrl" id="b-amount" type="number" placeholder="0" min="0" required/></div>
+            <div class="form-group"><label class="form-label">Check-in / Departure</label><input class="form-ctrl" id="b-checkin" type="date"/></div>
+            <div class="form-group"><label class="form-label">Check-out / Return</label><input class="form-ctrl" id="b-checkout" type="date"/></div>
+            <div class="form-group"><label class="form-label">Travelers</label><input class="form-ctrl" id="b-travelers" type="number" value="1" min="1"/></div>
+            <div class="form-group full"><label class="form-label">Notes</label><textarea class="form-ctrl" id="b-notes" rows="2" placeholder="Confirmation number, special requests…"></textarea></div>
+            <button type="submit" class="submit-booking">✦ Confirm Booking</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><span>✦</span><span id="toast-text">Done!</span></div>
+
+<script>
+const CAT_COLORS = {Food:'#E8855A',Transport:'#D4A843',Hotel:'#7A8C6E',Activities:'#3A7BD5',Shopping:'#9B59B6',Health:'#E74C3C',Other:'#9C8872'};
+let trips = [], currentTripId = null;
+
+async function init() {
+  const res  = await fetch('/api/auth/me');
+  const data = await res.json();
+  if (!data.ok) { window.location.href = '/login'; return; }
+  const u = data.user;
+  document.getElementById('side-avatar').textContent = u.full_name.split(' ').map(n=>n[0]).join('').slice(0,2).toUpperCase();
+  document.getElementById('side-name').textContent   = u.full_name;
+  document.getElementById('side-tier').textContent   = '✦ ' + u.tier;
+  await loadTrips();
+  await loadBookings();
+}
+
+async function loadTrips() {
+  const res  = await fetch('/api/trips');
+  const data = await res.json();
+  if (!data.ok) return;
+  trips = data.trips;
+  const sel  = document.getElementById('trip-select');
+  const bsel = document.getElementById('b-trip');
+  trips.forEach(t => {
+    sel.innerHTML  += `<option value="${t.id}">${t.title} — ${t.destination}</option>`;
+    bsel.innerHTML += `<option value="${t.id}">${t.title}</option>`;
+  });
+}
+
+async function loadBookings() {
+  const res  = await fetch('/api/bookings');
+  const data = await res.json();
+  if (!data.ok) return;
+  document.getElementById('booking-count').textContent = data.bookings.length + ' total';
+  const icons = {Flight:'✈',Hotel:'🏨',Activity:'🎭',Train:'🚆',Car:'🚗',Cruise:'🚢',Other:'📦'};
+  document.getElementById('bookings-list').innerHTML = data.bookings.length === 0
+    ? '<div class="empty"><div class="empty-icon">🎫</div>No bookings yet.</div>'
+    : data.bookings.map(b => `
+      <div class="booking-card">
+        <div class="booking-icon">${icons[b.type]||'📦'}</div>
+        <div class="booking-info">
+          <div class="booking-ref">${b.booking_ref}</div>
+          <div class="booking-dest">${esc(b.destination)}</div>
+          <div class="booking-meta">
+            <span>📋 ${b.type}</span>
+            ${b.provider?`<span>🏢 ${esc(b.provider)}</span>`:''}
+            ${b.checkin_date?`<span>📅 ${b.checkin_date}${b.checkout_date?' → '+b.checkout_date:''}</span>`:''}
+            <span>👥 ${b.travelers}</span>
+          </div>
+        </div>
+        <div style="text-align:right;flex-shrink:0">
+          <div class="booking-price">₹${fmt(Math.round(b.amount))}</div>
+          <span class="status-pill ${b.status}">${b.status}</span>
+        </div>
+      </div>`).join('');
+}
+
+async function loadExpenses() {
+  currentTripId = document.getElementById('trip-select').value;
+  const content = document.getElementById('expense-content');
+  if (!currentTripId) { content.style.display='none'; return; }
+  content.style.display = 'block';
+
+  const trip = trips.find(t => t.id == currentTripId);
+  const res  = await fetch(`/api/trips/${currentTripId}/expenses`);
+  const data = await res.json();
+  if (!data.ok) return;
+
+  const spent    = data.expenses.reduce((s,e) => s + e.amount, 0);
+  const budget   = trip?.budget || 0;
+  const remaining = budget - spent;
+  const pct      = budget > 0 ? Math.min(100, (spent / budget) * 100) : 0;
+
+  document.getElementById('exp-budget').textContent    = '₹' + fmt(Math.round(budget));
+  document.getElementById('exp-spent').textContent     = '₹' + fmt(Math.round(spent));
+  document.getElementById('exp-remaining').textContent = '₹' + fmt(Math.round(remaining));
+  document.getElementById('budget-bar').style.width    = pct + '%';
+  document.getElementById('budget-bar').style.background = pct > 90 ? 'var(--err)' : pct > 70 ? 'var(--gold)' : 'linear-gradient(90deg,var(--terra),var(--gold))';
+
+  document.getElementById('expense-list').innerHTML = data.expenses.length === 0
+    ? '<div class="empty" style="padding:1.5rem"><div class="empty-icon">💰</div>No expenses yet. Add your first!</div>'
+    : data.expenses.map(e => `
+      <div class="exp-item">
+        <div class="exp-cat-dot" style="background:${CAT_COLORS[e.category]||'#9C8872'}"></div>
+        <div style="flex:1">
+          <div class="exp-item-desc">${esc(e.description)}</div>
+          <div class="exp-item-cat">${e.category}${e.date?' · '+e.date:''}</div>
+        </div>
+        <div class="exp-item-amount">₹${fmt(Math.round(e.amount))}</div>
+        <button class="exp-del" onclick="deleteExpense(${e.id})">✕</button>
+      </div>`).join('');
+
+  // Category breakdown
+  const catEl = document.getElementById('category-breakdown');
+  if (data.summary && data.summary.length > 0) {
+    catEl.style.display = 'block';
+    const maxCat = data.summary[0].total;
+    document.getElementById('cat-bars').innerHTML = data.summary.map(c => `
+      <div class="cat-row">
+        <div class="cat-name">${c.category}</div>
+        <div class="cat-bar"><div class="cat-fill" style="width:${Math.round(c.total/maxCat*100)}%;background:${CAT_COLORS[c.category]||'#9C8872'}"></div></div>
+        <div class="cat-val">₹${fmt(Math.round(c.total))}</div>
+      </div>`).join('');
+  } else { catEl.style.display = 'none'; }
+}
+
+async function addExpense() {
+  if (!currentTripId) { showToast('⚠ Select a trip first'); return; }
+  const desc   = document.getElementById('exp-desc').value.trim();
+  const amount = parseFloat(document.getElementById('exp-amount').value);
+  if (!desc || !amount) { showToast('⚠ Description and amount required'); return; }
+  const body = {
+    category: document.getElementById('exp-cat').value,
+    description: desc, amount,
+    date: document.getElementById('exp-date').value || null
+  };
+  const res = await fetch(`/api/trips/${currentTripId}/expenses`, {
+    method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)
+  });
+  if ((await res.json()).ok) {
+    document.getElementById('exp-desc').value   = '';
+    document.getElementById('exp-amount').value = '';
+    await loadExpenses();
+    showToast('💰 Expense added!');
+  }
+}
+
+async function deleteExpense(id) {
+  const res = await fetch(`/api/expenses/${id}`, { method:'DELETE' });
+  if ((await res.json()).ok) { await loadExpenses(); showToast('Expense removed'); }
+}
+
+async function saveBooking(e) {
+  e.preventDefault();
+  const body = {
+    type:         document.getElementById('b-type').value,
+    trip_id:      document.getElementById('b-trip').value || null,
+    destination:  document.getElementById('b-dest').value.trim(),
+    provider:     document.getElementById('b-provider').value.trim(),
+    amount:       parseFloat(document.getElementById('b-amount').value) || 0,
+    checkin_date: document.getElementById('b-checkin').value || null,
+    checkout_date:document.getElementById('b-checkout').value || null,
+    travelers:    parseInt(document.getElementById('b-travelers').value) || 1,
+    notes:        document.getElementById('b-notes').value.trim(),
+  };
+  if (!body.destination || !body.amount) { showToast('⚠ Destination and amount required'); return; }
+  const res  = await fetch('/api/bookings', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body) });
+  const data = await res.json();
+  if (data.ok) {
+    showToast('🎉 Booking confirmed! Ref: ' + data.booking.ref);
+    e.target.reset();
+    switchTab('bookings', document.querySelector('.tab'));
+    await loadBookings();
+  }
+}
+
+function switchTab(name, el) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  if(el) el.classList.add('active');
+}
+
+function showAddBooking() { switchTab('new-booking', document.querySelectorAll('.tab')[2]); }
+
+async function logout() {
+  await fetch('/api/auth/logout',{method:'POST'});
+  window.location.href='/';
+}
+
+function fmt(n) { return Number(n||0).toLocaleString('en-IN'); }
+function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function showToast(msg) {
+  const t=document.getElementById('toast'); document.getElementById('toast-text').textContent=msg;
+  t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),3200);
+}
+
+init();
+</script>
+</body>
+</html>

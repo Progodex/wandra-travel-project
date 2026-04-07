@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Dashboard — Wandra</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{--sand:#F5EFE0;--cream:#FAF7F2;--terra:#C4622D;--terra-light:#E8855A;--deep:#1A1208;--brown:#5C3D1E;--gold:#D4A843;--muted:#9C8872;--white:#fff;--err:#D94040;--ok:#4A8C5C;--shadow:0 8px 40px rgba(26,18,8,.1);}
+body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--deep);min-height:100vh;display:flex;}
+
+/* ── SIDEBAR ── */
+.sidebar{width:240px;min-width:240px;background:var(--deep);display:flex;flex-direction:column;padding:0;position:fixed;top:0;left:0;bottom:0;z-index:100;}
+.sidebar-logo{padding:2rem 1.5rem 1.5rem;border-bottom:1px solid rgba(245,239,224,.07);}
+.logo-link{font-family:'Cormorant Garamond',serif;font-size:1.8rem;font-weight:600;color:var(--terra-light);text-decoration:none;letter-spacing:-.02em;}
+.logo-link span{font-style:italic;color:var(--sand);}
+.sidebar-user{padding:1.2rem 1.5rem;border-bottom:1px solid rgba(245,239,224,.07);display:flex;align-items:center;gap:.8rem;}
+.user-avatar{width:36px;height:36px;border-radius:50%;background:var(--terra);display:flex;align-items:center;justify-content:center;font-size:1rem;font-weight:600;color:var(--white);flex-shrink:0;background-size:cover;background-position:center;}
+.user-name{font-size:.82rem;font-weight:500;color:var(--sand);}
+.user-tier{font-size:.65rem;color:var(--gold);}
+.sidebar-nav{flex:1;padding:1rem 0;overflow-y:auto;}
+.nav-section{padding:.5rem 1.5rem .3rem;font-size:.62rem;text-transform:uppercase;letter-spacing:.12em;color:rgba(245,239,224,.3);font-weight:500;}
+.nav-item{display:flex;align-items:center;gap:.8rem;padding:.65rem 1.5rem;color:rgba(245,239,224,.55);text-decoration:none;font-size:.83rem;font-weight:400;transition:all .2s;cursor:pointer;border-left:2px solid transparent;margin:.1rem 0;}
+.nav-item:hover{color:var(--sand);background:rgba(245,239,224,.05);}
+.nav-item.active{color:var(--sand);background:rgba(196,98,45,.15);border-left-color:var(--terra);}
+.nav-icon{font-size:1rem;width:18px;text-align:center;}
+.sidebar-bottom{padding:1rem 1.5rem;border-top:1px solid rgba(245,239,224,.07);}
+.logout-btn{display:flex;align-items:center;gap:.7rem;color:rgba(245,239,224,.4);font-size:.82rem;cursor:pointer;transition:color .2s;background:none;border:none;font-family:'DM Sans',sans-serif;padding:.5rem 0;width:100%;}
+.logout-btn:hover{color:var(--terra-light);}
+
+/* ── MAIN ── */
+.main{margin-left:240px;flex:1;display:flex;flex-direction:column;min-height:100vh;}
+.topbar{background:var(--white);border-bottom:1px solid rgba(92,61,30,.08);padding:1.2rem 2.5rem;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:50;}
+.topbar-title{font-family:'Cormorant Garamond',serif;font-size:1.5rem;font-weight:600;color:var(--deep);}
+.topbar-right{display:flex;gap:.8rem;align-items:center;}
+.topbar-btn{background:var(--terra);color:var(--white);border:none;padding:.6rem 1.4rem;border-radius:4px;font-family:'DM Sans',sans-serif;font-size:.82rem;font-weight:500;cursor:pointer;transition:all .2s;}
+.topbar-btn:hover{background:var(--brown);}
+.topbar-badge{background:rgba(196,98,45,.1);color:var(--terra);padding:.4rem .8rem;border-radius:100px;font-size:.72rem;font-weight:500;}
+
+/* ── CONTENT ── */
+.content{padding:2.5rem;flex:1;}
+
+/* ── WELCOME ── */
+.welcome-card{background:linear-gradient(135deg,var(--terra) 0%,var(--brown) 100%);border-radius:12px;padding:2rem 2.5rem;margin-bottom:2rem;display:flex;justify-content:space-between;align-items:center;overflow:hidden;position:relative;}
+.welcome-card::before{content:'';position:absolute;right:-2rem;top:-3rem;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.06);}
+.welcome-card::after{content:'';position:absolute;right:4rem;bottom:-4rem;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.04);}
+.welcome-text h2{font-family:'Cormorant Garamond',serif;font-size:1.8rem;font-weight:600;color:var(--white);margin-bottom:.3rem;}
+.welcome-text p{color:rgba(255,255,255,.7);font-size:.85rem;}
+.welcome-action{background:rgba(255,255,255,.15);color:var(--white);border:1px solid rgba(255,255,255,.25);padding:.7rem 1.5rem;border-radius:6px;font-family:'DM Sans',sans-serif;font-size:.82rem;font-weight:500;cursor:pointer;transition:all .2s;z-index:1;}
+.welcome-action:hover{background:rgba(255,255,255,.25);}
+
+/* ── STATS ── */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:2rem;}
+.stat-card{background:var(--white);border-radius:10px;padding:1.4rem;box-shadow:0 2px 12px rgba(26,18,8,.06);}
+.stat-card-icon{font-size:1.5rem;margin-bottom:.6rem;}
+.stat-card-num{font-family:'Cormorant Garamond',serif;font-size:2rem;font-weight:600;color:var(--deep);line-height:1;}
+.stat-card-label{font-size:.72rem;color:var(--muted);margin-top:.2rem;text-transform:uppercase;letter-spacing:.05em;}
+
+/* ── GRID ── */
+.dashboard-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:1.5rem;}
+
+/* ── TRIPS ── */
+.card{background:var(--white);border-radius:10px;box-shadow:0 2px 12px rgba(26,18,8,.06);overflow:hidden;}
+.card-header{padding:1.2rem 1.5rem;border-bottom:1px solid rgba(92,61,30,.08);display:flex;justify-content:space-between;align-items:center;}
+.card-title{font-size:.9rem;font-weight:600;color:var(--deep);}
+.card-action{font-size:.75rem;color:var(--terra);cursor:pointer;background:none;border:none;font-family:'DM Sans',sans-serif;font-weight:500;}
+.card-action:hover{text-decoration:underline;}
+.card-body{padding:1.2rem 1.5rem;}
+
+.trip-item{display:flex;align-items:center;gap:1rem;padding:.7rem 0;border-bottom:1px solid rgba(92,61,30,.06);}
+.trip-item:last-child{border:none;}
+.trip-dot{width:8px;height:8px;border-radius:50%;background:var(--terra);flex-shrink:0;}
+.trip-info{flex:1;}
+.trip-name{font-size:.88rem;font-weight:500;color:var(--deep);}
+.trip-meta{font-size:.72rem;color:var(--muted);margin-top:.1rem;}
+.trip-status{font-size:.68rem;padding:.2rem .6rem;border-radius:100px;font-weight:500;}
+.trip-status.planning{background:rgba(212,168,67,.12);color:var(--gold);}
+.trip-status.confirmed{background:rgba(74,140,92,.12);color:var(--ok);}
+.trip-status.completed{background:rgba(92,61,30,.1);color:var(--brown);}
+.trip-remove{background:none;border:none;color:var(--muted);cursor:pointer;font-size:.8rem;transition:color .2s;padding:.2rem;}
+.trip-remove:hover{color:var(--err);}
+
+.empty-state{text-align:center;padding:2rem 1rem;color:var(--muted);}
+.empty-icon{font-size:2rem;margin-bottom:.6rem;}
+.empty-text{font-size:.82rem;}
+
+/* ── POINTS ── */
+.points-card{background:linear-gradient(135deg,#2a1a08,#1A1208);border-radius:10px;padding:1.5rem;color:var(--sand);}
+.points-total{font-family:'Cormorant Garamond',serif;font-size:2.5rem;font-weight:600;color:var(--gold);line-height:1;}
+.points-label{font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;color:rgba(245,239,224,.4);margin-top:.2rem;}
+.points-bar{height:5px;background:rgba(245,239,224,.1);border-radius:3px;overflow:hidden;margin:1rem 0 .4rem;}
+.points-fill{height:100%;background:var(--gold);border-radius:3px;}
+.points-info{font-size:.72rem;color:rgba(245,239,224,.4);}
+
+/* ── WISHLIST ── */
+.wish-item{display:flex;gap:1rem;padding:.7rem 0;border-bottom:1px solid rgba(92,61,30,.06);align-items:center;}
+.wish-item:last-child{border:none;}
+.wish-img{width:48px;height:48px;border-radius:6px;background-size:cover;background-position:center;background-color:var(--sand);flex-shrink:0;}
+.wish-name{font-size:.85rem;font-weight:500;color:var(--deep);}
+.wish-price{font-size:.75rem;color:var(--terra);}
+.wish-del{background:none;border:none;color:var(--muted);cursor:pointer;font-size:.8rem;margin-left:auto;}
+.wish-del:hover{color:var(--err);}
+
+/* ── ADD TRIP FORM ── */
+.add-trip-form{display:none;background:var(--sand);border-radius:8px;padding:1.2rem;margin-bottom:1rem;}
+.add-trip-form.show{display:block;}
+.add-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;}
+.add-input{padding:.65rem .85rem;border:1px solid rgba(92,61,30,.18);border-radius:5px;font-family:'DM Sans',sans-serif;font-size:.82rem;color:var(--deep);background:var(--white);outline:none;width:100%;}
+.add-input:focus{border-color:var(--terra);}
+.add-full{grid-column:span 2;}
+.add-btn{background:var(--terra);color:var(--white);border:none;padding:.6rem 1.2rem;border-radius:5px;font-size:.8rem;font-family:'DM Sans',sans-serif;font-weight:500;cursor:pointer;transition:background .2s;}
+.add-btn:hover{background:var(--brown);}
+.cancel-btn{background:transparent;border:1px solid rgba(92,61,30,.2);color:var(--brown);padding:.6rem 1.2rem;border-radius:5px;font-size:.8rem;font-family:'DM Sans',sans-serif;cursor:pointer;}
+
+/* ── PROFILE TAB ── */
+.profile-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+.profile-field{display:flex;flex-direction:column;gap:.3rem;}
+.profile-label{font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;color:var(--brown);font-weight:500;}
+.profile-input{padding:.75rem 1rem;border:1px solid rgba(92,61,30,.18);border-radius:6px;font-family:'DM Sans',sans-serif;font-size:.88rem;color:var(--deep);background:var(--white);outline:none;transition:border-color .2s;}
+.profile-input:focus{border-color:var(--terra);}
+.profile-input:disabled{background:var(--sand);color:var(--muted);}
+.profile-full{grid-column:span 2;}
+.profile-save{background:var(--terra);color:var(--white);border:none;padding:.8rem 2rem;border-radius:5px;font-family:'DM Sans',sans-serif;font-size:.85rem;font-weight:500;cursor:pointer;transition:background .2s;margin-top:.5rem;}
+.profile-save:hover{background:var(--brown);}
+
+/* ── TOAST ── */
+.toast-bar{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%) translateY(80px);z-index:9999;background:var(--deep);color:var(--sand);padding:.9rem 1.6rem;border-radius:6px;font-size:.83rem;display:flex;align-items:center;gap:.6rem;box-shadow:var(--shadow);transition:transform .35s ease;white-space:nowrap;}
+.toast-bar.show{transform:translateX(-50%) translateY(0);}
+
+/* ── RESPONSIVE ── */
+@media(max-width:900px){
+  .sidebar{transform:translateX(-100%);transition:transform .3s;}
+  .sidebar.open{transform:translateX(0);}
+  .main{margin-left:0;}
+  .stats-row{grid-template-columns:1fr 1fr;}
+  .dashboard-grid{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-logo"><a class="logo-link" href="/">Wand<span>ra</span></a></div>
+  <div class="sidebar-user">
+    <div class="user-avatar" id="side-avatar">?</div>
+    <div><div class="user-name" id="side-name">Loading…</div><div class="user-tier" id="side-tier">✦ Explorer</div></div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section">Main</div>
+    <a class="nav-item active" onclick="showTab('overview',this)"><span class="nav-icon">🏠</span>Overview</a>
+    <a class="nav-item" onclick="showTab('trips',this)"><span class="nav-icon">🗺</span>My Trips</a>
+    <a class="nav-item" onclick="showTab('wishlist',this)"><span class="nav-icon">♡</span>Wishlist</a>
+    <div class="nav-section">Account</div>
+    <a class="nav-item" onclick="showTab('profile',this)"><span class="nav-icon">👤</span>Profile</a>
+    <a class="nav-item" onclick="showTab('rewards',this)"><span class="nav-icon">⭐</span>Rewards</a>
+    <div class="nav-section">Explore</div>
+    <a class="nav-item" href="/"><span class="nav-icon">🌍</span>Back to Site</a>
+  </nav>
+  <div class="sidebar-bottom">
+    <button class="logout-btn" onclick="logout()"><span>⬡</span> Sign Out</button>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-title" id="topbar-title">Overview</div>
+    <div class="topbar-right">
+      <span class="topbar-badge" id="topbar-pts">0 pts</span>
+      <button class="topbar-btn" onclick="showTab('trips',null);setTimeout(()=>showAddTrip(),100)">+ New Trip</button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- ── OVERVIEW TAB ── -->
+    <div id="tab-overview">
+      <div class="welcome-card">
+        <div class="welcome-text">
+          <h2 id="welcome-name">Welcome back! ✦</h2>
+          <p id="welcome-sub">Ready to plan your next adventure?</p>
+        </div>
+        <button class="welcome-action" onclick="showTab('trips',null);setTimeout(()=>showAddTrip(),100)">Plan a Trip →</button>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-card-icon">🗺</div><div class="stat-card-num" id="stat-trips">0</div><div class="stat-card-label">Trips Planned</div></div>
+        <div class="stat-card"><div class="stat-card-icon">♡</div><div class="stat-card-num" id="stat-wish">0</div><div class="stat-card-label">Wishlisted</div></div>
+        <div class="stat-card"><div class="stat-card-icon">⭐</div><div class="stat-card-num" id="stat-pts">0</div><div class="stat-card-label">Points Earned</div></div>
+        <div class="stat-card"><div class="stat-card-icon">🏅</div><div class="stat-card-num" id="stat-tier">—</div><div class="stat-card-label">Current Tier</div></div>
+      </div>
+
+      <div class="dashboard-grid">
+        <div class="card">
+          <div class="card-header"><span class="card-title">Recent Trips</span><button class="card-action" onclick="showTab('trips',null)">View all →</button></div>
+          <div class="card-body" id="overview-trips"><div class="empty-state"><div class="empty-icon">✈</div><div class="empty-text">No trips yet. Start planning!</div></div></div>
+        </div>
+        <div>
+          <div class="points-card" style="margin-bottom:1rem;">
+            <div class="points-total" id="ov-pts">0</div>
+            <div class="points-label">Wandra Points</div>
+            <div class="points-bar"><div class="points-fill" id="ov-pts-bar" style="width:0%"></div></div>
+            <div class="points-info" id="ov-pts-info">0 pts to next tier</div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">Wishlist</span><button class="card-action" onclick="showTab('wishlist',null)">View all →</button></div>
+            <div class="card-body" id="overview-wishlist"><div class="empty-state"><div class="empty-icon">🗺️</div><div class="empty-text">Save destinations you love.</div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── TRIPS TAB ── -->
+    <div id="tab-trips" style="display:none;">
+      <div class="card">
+        <div class="card-header"><span class="card-title">My Trips</span><button class="card-action" onclick="showAddTrip()">+ Add Trip</button></div>
+        <div class="card-body">
+          <div class="add-trip-form" id="add-trip-form">
+            <div class="add-form-grid">
+              <input class="add-input" id="t-title" placeholder="Trip title e.g. Japan Adventure"/>
+              <input class="add-input" id="t-dest" placeholder="Destination"/>
+              <input class="add-input" type="date" id="t-start"/>
+              <input class="add-input" type="date" id="t-end"/>
+              <input class="add-input" type="number" id="t-travelers" placeholder="Travelers" value="2" min="1"/>
+              <input class="add-input" type="number" id="t-budget" placeholder="Budget (₹)"/>
+              <textarea class="add-input add-full" id="t-notes" placeholder="Notes or special requests…" rows="2"></textarea>
+              <div class="add-full" style="display:flex;gap:.6rem;">
+                <button class="add-btn" onclick="saveTrip()">Save Trip</button>
+                <button class="cancel-btn" onclick="hideAddTrip()">Cancel</button>
+              </div>
+            </div>
+          </div>
+          <div id="trips-list"><div class="empty-state"><div class="empty-icon">✈</div><div class="empty-text">No trips yet. Click "+ Add Trip" to start!</div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── WISHLIST TAB ── -->
+    <div id="tab-wishlist" style="display:none;">
+      <div class="card">
+        <div class="card-header"><span class="card-title">My Wishlist</span></div>
+        <div class="card-body" id="wishlist-list"><div class="empty-state"><div class="empty-icon">🗺️</div><div class="empty-text">Your wishlist is empty. Explore destinations on the main site and tap ♡ to save them here.</div></div></div>
+      </div>
+    </div>
+
+    <!-- ── PROFILE TAB ── -->
+    <div id="tab-profile" style="display:none;">
+      <div class="card">
+        <div class="card-header"><span class="card-title">My Profile</span></div>
+        <div class="card-body">
+          <div class="profile-grid">
+            <div class="profile-field"><label class="profile-label">Full Name</label><input class="profile-input" id="p-name" placeholder="Your name"/></div>
+            <div class="profile-field"><label class="profile-label">Email</label><input class="profile-input" id="p-email" disabled/></div>
+            <div class="profile-field"><label class="profile-label">Phone</label><input class="profile-input" id="p-phone" placeholder="+91 98765 43210"/></div>
+            <div class="profile-field"><label class="profile-label">Country</label><input class="profile-input" id="p-country" placeholder="India"/></div>
+            <div class="profile-field profile-full"><label class="profile-label">Bio</label><textarea class="profile-input" id="p-bio" rows="3" placeholder="Tell us about your travel style…"></textarea></div>
+          </div>
+          <button class="profile-save" onclick="saveProfile()">Save Changes</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── REWARDS TAB ── -->
+    <div id="tab-rewards" style="display:none;">
+      <div class="card">
+        <div class="card-header"><span class="card-title">Wandra Rewards</span></div>
+        <div class="card-body">
+          <div class="points-card" style="margin-bottom:1.5rem;">
+            <div class="points-total" id="rw-pts">0</div>
+            <div class="points-label">Total Points</div>
+            <div class="points-bar" style="margin:1rem 0 .4rem"><div class="points-fill" id="rw-bar" style="width:0%"></div></div>
+            <div class="points-info" id="rw-info">Keep exploring to earn more points!</div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;">
+            <div style="background:var(--sand);border-radius:8px;padding:1.2rem;text-align:center;"><div style="font-size:1.5rem">🥉</div><div style="font-size:.82rem;font-weight:600;color:var(--deep);margin-top:.4rem">Explorer</div><div style="font-size:.72rem;color:var(--muted)">0 – 5,000 pts</div></div>
+            <div style="background:linear-gradient(135deg,rgba(196,98,45,.15),rgba(212,168,67,.15));border-radius:8px;padding:1.2rem;text-align:center;border:1px solid rgba(212,168,67,.3)"><div style="font-size:1.5rem">🥈</div><div style="font-size:.82rem;font-weight:600;color:var(--deep);margin-top:.4rem">Voyager</div><div style="font-size:.72rem;color:var(--muted)">5k – 20k pts</div></div>
+            <div style="background:var(--sand);border-radius:8px;padding:1.2rem;text-align:center;"><div style="font-size:1.5rem">🥇</div><div style="font-size:.82rem;font-weight:600;color:var(--deep);margin-top:.4rem">Elite</div><div style="font-size:.72rem;color:var(--muted)">20,000+ pts</div></div>
+          </div>
+          <div style="margin-top:1.5rem;font-size:.82rem;color:var(--muted);line-height:1.8;">
+            <strong style="color:var(--deep)">How to earn points:</strong><br>
+            ✦ Plan a new trip → 100 pts<br>
+            ✦ Complete your profile → 50 pts<br>
+            ✦ Add to wishlist → 10 pts per destination<br>
+            ✦ Refer a friend → 500 pts
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="toast-bar" id="toast"><span id="toast-icon">✦</span><span id="toast-text"></span></div>
+
+<script>
+let currentUser = null;
+
+// ── Boot ──
+async function init() {
+  try {
+    const res  = await fetch('/api/auth/me');
+    const data = await res.json();
+    if (!data.ok) { window.location.href = '/login'; return; }
+    currentUser = data.user;
+    renderUser();
+    loadAll();
+  } catch { window.location.href = '/login'; }
+}
+
+function renderUser() {
+  const u = currentUser;
+  const initials = u.full_name.split(' ').map(n => n[0]).join('').slice(0,2).toUpperCase();
+  document.getElementById('side-avatar').textContent  = initials;
+  document.getElementById('side-name').textContent    = u.full_name;
+  document.getElementById('side-tier').textContent    = '✦ ' + u.tier;
+  document.getElementById('topbar-pts').textContent   = u.points.toLocaleString() + ' pts';
+  document.getElementById('welcome-name').textContent = 'Welcome back, ' + u.full_name.split(' ')[0] + '! ✦';
+  document.getElementById('stat-pts').textContent     = u.points;
+  document.getElementById('stat-tier').textContent    = u.tier;
+  document.getElementById('ov-pts').textContent       = u.points;
+  document.getElementById('rw-pts').textContent       = u.points;
+  const pct = Math.min((u.points / 20000) * 100, 100);
+  document.getElementById('ov-pts-bar').style.width   = pct + '%';
+  document.getElementById('rw-bar').style.width       = pct + '%';
+  const next = u.points < 5000 ? 5000 : u.points < 20000 ? 20000 : null;
+  const infoText = next ? (next - u.points).toLocaleString() + ' pts to next tier' : '🏆 Elite status reached!';
+  document.getElementById('ov-pts-info').textContent  = infoText;
+  document.getElementById('rw-info').textContent      = infoText;
+  // Profile
+  document.getElementById('p-name').value    = u.full_name || '';
+  document.getElementById('p-email').value   = u.email || '';
+  document.getElementById('p-phone').value   = u.phone || '';
+  document.getElementById('p-country').value = u.country || '';
+  document.getElementById('p-bio').value     = u.bio || '';
+}
+
+async function loadAll() {
+  await Promise.all([loadTrips(), loadWishlist()]);
+}
+
+// ── TRIPS ──
+let trips = [];
+async function loadTrips() {
+  const res  = await fetch('/api/trips');
+  const data = await res.json();
+  if (data.ok) { trips = data.trips; renderTrips(); }
+}
+
+function renderTrips() {
+  document.getElementById('stat-trips').textContent = trips.length;
+  const listEl  = document.getElementById('trips-list');
+  const ovEl    = document.getElementById('overview-trips');
+
+  if (!trips.length) {
+    const empty = '<div class="empty-state"><div class="empty-icon">✈</div><div class="empty-text">No trips yet!</div></div>';
+    listEl.innerHTML = empty; ovEl.innerHTML = empty; return;
+  }
+  const html = trips.map(t => `
+    <div class="trip-item">
+      <div class="trip-dot" style="background:${t.status==='confirmed'?'var(--ok)':t.status==='completed'?'var(--brown)':'var(--terra)'}"></div>
+      <div class="trip-info">
+        <div class="trip-name">${esc(t.title)}</div>
+        <div class="trip-meta">📍 ${esc(t.destination)}${t.start_date?' · '+t.start_date:''}</div>
+      </div>
+      <span class="trip-status ${t.status}">${t.status}</span>
+      <button class="trip-remove" onclick="deleteTrip(${t.id})" title="Remove">✕</button>
+    </div>`).join('');
+  listEl.innerHTML = html;
+  ovEl.innerHTML   = trips.slice(0,3).map(t => `
+    <div class="trip-item">
+      <div class="trip-dot"></div>
+      <div class="trip-info"><div class="trip-name">${esc(t.title)}</div><div class="trip-meta">📍 ${esc(t.destination)}</div></div>
+      <span class="trip-status ${t.status}">${t.status}</span>
+    </div>`).join('');
+}
+
+async function saveTrip() {
+  const title = document.getElementById('t-title').value.trim();
+  const dest  = document.getElementById('t-dest').value.trim();
+  if (!title || !dest) { showToast('⚠ Title and destination are required.'); return; }
+  const body = {
+    title, destination: dest,
+    start_date: document.getElementById('t-start').value || null,
+    end_date:   document.getElementById('t-end').value   || null,
+    travelers:  parseInt(document.getElementById('t-travelers').value) || 1,
+    budget:     parseInt(document.getElementById('t-budget').value)    || 0,
+    notes:      document.getElementById('t-notes').value.trim() || null,
+  };
+  const res  = await fetch('/api/trips', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body) });
+  const data = await res.json();
+  if (data.ok) { trips = data.trips; renderTrips(); hideAddTrip(); showToast('✦ Trip added! +100 pts'); updatePoints(100); }
+}
+
+async function deleteTrip(id) {
+  if (!confirm('Remove this trip?')) return;
+  const res = await fetch('/api/trips/' + id, { method:'DELETE' });
+  const data = await res.json();
+  if (data.ok) { trips = trips.filter(t => t.id !== id); renderTrips(); showToast('Trip removed.'); }
+}
+
+function showAddTrip() {
+  document.getElementById('add-trip-form').classList.add('show');
+  document.getElementById('t-title').focus();
+}
+function hideAddTrip() {
+  document.getElementById('add-trip-form').classList.remove('show');
+  ['t-title','t-dest','t-start','t-end','t-notes'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('t-travelers').value = '2';
+  document.getElementById('t-budget').value = '';
+}
+
+// ── WISHLIST ──
+let wishlist = [];
+async function loadWishlist() {
+  const res  = await fetch('/api/wishlist');
+  const data = await res.json();
+  if (data.ok) { wishlist = data.wishlist; renderWishlist(); }
+}
+
+function renderWishlist() {
+  document.getElementById('stat-wish').textContent = wishlist.length;
+  const listEl = document.getElementById('wishlist-list');
+  const ovEl   = document.getElementById('overview-wishlist');
+  if (!wishlist.length) {
+    const e = '<div class="empty-state"><div class="empty-icon">🗺️</div><div class="empty-text">Nothing saved yet.</div></div>';
+    listEl.innerHTML = e; ovEl.innerHTML = e; return;
+  }
+  const html = wishlist.map(w => `
+    <div class="wish-item">
+      <div class="wish-img" style="background-image:url('${w.image_url||''}')"></div>
+      <div><div class="wish-name">${esc(w.destination)}</div><div class="wish-price">${w.price||''}</div></div>
+      <button class="wish-del" onclick="removeWish('${esc(w.destination)}')">✕</button>
+    </div>`).join('');
+  listEl.innerHTML = html;
+  ovEl.innerHTML   = wishlist.slice(0,3).map(w => `
+    <div class="wish-item">
+      <div class="wish-img" style="background-image:url('${w.image_url||''}')"></div>
+      <div><div class="wish-name">${esc(w.destination)}</div><div class="wish-price">${w.price||''}</div></div>
+    </div>`).join('');
+}
+
+async function removeWish(destination) {
+  await fetch('/api/wishlist', { method:'DELETE', headers:{'Content-Type':'application/json'}, body:JSON.stringify({destination}) });
+  wishlist = wishlist.filter(w => w.destination !== destination);
+  renderWishlist(); showToast('Removed from wishlist.');
+}
+
+// ── PROFILE ──
+async function saveProfile() {
+  const body = {
+    full_name: document.getElementById('p-name').value.trim(),
+    phone:     document.getElementById('p-phone').value.trim(),
+    country:   document.getElementById('p-country').value.trim(),
+    bio:       document.getElementById('p-bio').value.trim(),
+  };
+  const res  = await fetch('/api/profile', { method:'PATCH', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body) });
+  const data = await res.json();
+  if (data.ok) { currentUser = data.user; renderUser(); showToast('✓ Profile updated!'); }
+}
+
+// ── TABS ──
+const TABS = ['overview','trips','wishlist','profile','rewards'];
+function showTab(name, navEl) {
+  TABS.forEach(t => { document.getElementById('tab-'+t).style.display = t===name?'block':'none'; });
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  if (navEl) navEl.classList.add('active');
+  const titles = {overview:'Overview',trips:'My Trips',wishlist:'Wishlist',profile:'Profile',rewards:'Rewards'};
+  document.getElementById('topbar-title').textContent = titles[name] || name;
+}
+
+// ── LOGOUT ──
+async function logout() {
+  await fetch('/api/auth/logout', { method:'POST' });
+  window.location.href = '/';
+}
+
+// ── HELPERS ──
+function updatePoints(add) {
+  currentUser.points = (currentUser.points || 0) + add;
+  document.getElementById('stat-pts').textContent  = currentUser.points;
+  document.getElementById('ov-pts').textContent    = currentUser.points;
+  document.getElementById('rw-pts').textContent    = currentUser.points;
+  document.getElementById('topbar-pts').textContent = currentUser.points.toLocaleString() + ' pts';
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  document.getElementById('toast-text').textContent = msg;
+  t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+function esc(str) { return String(str||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+init();
+</script>
+</body>
+</html>

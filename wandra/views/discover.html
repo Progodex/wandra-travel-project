@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Discover by Vibe — Wandra</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,600;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{--sand:#F5EFE0;--cream:#FAF7F2;--terra:#C4622D;--terra-l:#E8855A;--deep:#1A1208;--brown:#5C3D1E;--gold:#D4A843;--muted:#9C8872;--white:#fff;}
+body{font-family:'DM Sans',sans-serif;background:var(--deep);color:var(--sand);min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.03'/%3E%3C/svg%3E");opacity:.6;}
+nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:1.1rem 3rem;display:flex;justify-content:space-between;align-items:center;background:rgba(26,18,8,.85);backdrop-filter:blur(20px);border-bottom:1px solid rgba(245,239,224,.06);}
+.logo{font-family:'Cormorant Garamond',serif;font-size:1.8rem;font-weight:600;color:var(--terra-l);text-decoration:none;}
+.logo span{font-style:italic;color:var(--sand);}
+.nav-links{display:flex;gap:1.5rem;align-items:center;}
+.nav-link{color:rgba(245,239,224,.5);text-decoration:none;font-size:.8rem;font-weight:500;letter-spacing:.05em;text-transform:uppercase;transition:color .2s;}
+.nav-link:hover{color:var(--terra-l);}
+.nav-back{background:rgba(245,239,224,.08);border:1px solid rgba(245,239,224,.12);color:var(--sand);padding:.45rem 1rem;border-radius:4px;font-size:.75rem;text-decoration:none;transition:all .2s;}
+.nav-back:hover{background:rgba(245,239,224,.15);}
+.hero{padding:9rem 3rem 3rem;text-align:center;position:relative;z-index:1;}
+.eyebrow{font-size:.7rem;text-transform:uppercase;letter-spacing:.14em;color:var(--gold);margin-bottom:1rem;}
+h1{font-family:'Cormorant Garamond',serif;font-size:clamp(2.8rem,5.5vw,5rem);font-weight:300;line-height:1.06;margin-bottom:1rem;}
+h1 em{font-style:italic;color:var(--terra-l);}
+.sub{color:rgba(245,239,224,.45);font-size:.95rem;line-height:1.8;max-width:460px;margin:0 auto 2.5rem;}
+.sliders-wrap{position:relative;z-index:1;max-width:860px;margin:0 auto;padding:0 2rem 4rem;}
+.card{background:rgba(245,239,224,.04);border:1px solid rgba(245,239,224,.08);border-radius:16px;padding:2.5rem;}
+.card-label{font-size:.68rem;text-transform:uppercase;letter-spacing:.12em;color:rgba(245,239,224,.3);margin-bottom:2rem;text-align:center;}
+.srow{margin-bottom:2rem;}
+.srow:last-child{margin-bottom:0;}
+.slabels{display:flex;justify-content:space-between;align-items:center;margin-bottom:.6rem;}
+.sl{font-size:.8rem;color:rgba(245,239,224,.5);}
+.sc{font-size:.68rem;color:var(--gold);letter-spacing:.06em;text-transform:uppercase;min-width:80px;text-align:center;}
+input[type=range]{-webkit-appearance:none;width:100%;height:4px;background:rgba(245,239,224,.1);border-radius:2px;outline:none;cursor:pointer;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,var(--terra),var(--gold));border:2px solid rgba(26,18,8,.5);cursor:pointer;box-shadow:0 2px 10px rgba(196,98,45,.45);transition:transform .2s;}
+input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.2);}
+.results{position:relative;z-index:1;max-width:1080px;margin:0 auto;padding:0 2rem 6rem;}
+.rhdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:2rem;}
+.rtitle{font-family:'Cormorant Garamond',serif;font-size:1.8rem;font-weight:300;}
+.rcnt{font-size:.75rem;color:rgba(245,239,224,.3);}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem;}
+.dc{border-radius:12px;overflow:hidden;cursor:pointer;background:rgba(245,239,224,.04);border:1px solid rgba(245,239,224,.08);transition:transform .3s,box-shadow .3s;}
+.dc:hover{transform:translateY(-6px);box-shadow:0 24px 60px rgba(0,0,0,.4);}
+.di{height:190px;background-size:cover;background-position:center;position:relative;overflow:hidden;}
+.dc:hover .di{transform:scale(1.04);transition:transform .5s;}
+.di::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,rgba(26,18,8,.85) 0%,transparent 50%);}
+.badge{position:absolute;top:.8rem;right:.8rem;z-index:1;font-size:.65rem;font-weight:700;padding:.25rem .65rem;border-radius:100px;letter-spacing:.04em;}
+.badge.perfect{background:linear-gradient(135deg,#D4A843,#E8855A);color:var(--deep);animation:glow 2s ease infinite;}
+.badge.good{background:var(--gold);color:var(--deep);}
+.badge.ok{background:rgba(245,239,224,.15);color:rgba(245,239,224,.7);}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(212,168,67,.4)}50%{box-shadow:0 0 0 8px rgba(212,168,67,0)}}
+.dinfo{position:absolute;bottom:.8rem;left:.9rem;z-index:1;}
+.dname{font-family:'Cormorant Garamond',serif;font-size:1.35rem;font-weight:600;color:#fff;line-height:1.1;}
+.dcountry{font-size:.72rem;color:rgba(255,255,255,.6);margin-top:.1rem;}
+.dbody{padding:1rem 1.1rem;}
+.dtags{display:flex;gap:.35rem;flex-wrap:wrap;margin-bottom:.7rem;}
+.dtag{font-size:.65rem;padding:.2rem .55rem;border-radius:100px;background:rgba(245,239,224,.07);color:rgba(245,239,224,.45);border:1px solid rgba(245,239,224,.1);}
+.dstats{display:flex;gap:1rem;font-size:.7rem;color:rgba(245,239,224,.4);margin-bottom:.7rem;}
+.dstats strong{color:var(--terra-l);font-weight:500;}
+.vbars{display:grid;grid-template-columns:1fr 1fr;gap:.35rem;margin-bottom:.8rem;}
+.vbr{display:flex;align-items:center;gap:.4rem;}
+.vbl{font-size:.6rem;color:rgba(245,239,224,.3);width:52px;flex-shrink:0;text-transform:capitalize;}
+.vbt{flex:1;height:3px;background:rgba(245,239,224,.06);border-radius:2px;overflow:hidden;}
+.vbf{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--terra),var(--gold));transition:width .6s ease;}
+.dbtns{display:flex;gap:.5rem;}
+.dbtn{flex:1;padding:.5rem;border-radius:5px;font-size:.72rem;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;border:none;transition:all .2s;}
+.dbtn.p{background:var(--terra);color:#fff;}
+.dbtn.p:hover{background:var(--brown);}
+.dbtn.g{background:rgba(245,239,224,.07);color:rgba(245,239,224,.55);border:1px solid rgba(245,239,224,.1);}
+.dbtn.g:hover{background:rgba(245,239,224,.13);}
+.toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%) translateY(80px);z-index:999;background:rgba(245,239,224,.95);color:var(--deep);padding:.7rem 1.4rem;border-radius:6px;font-size:.8rem;font-weight:500;transition:transform .3s;white-space:nowrap;}
+.toast.show{transform:translateX(-50%) translateY(0);}
+@keyframes fi{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@media(max-width:860px){nav{padding:1rem 1.5rem;}.grid{grid-template-columns:1fr 1fr;}.hero{padding:7rem 1.5rem 2rem;}.sliders-wrap,.results{padding:0 1.5rem 3rem;}.card{padding:1.5rem;}}
+@media(max-width:560px){.grid{grid-template-columns:1fr;}.nav-links .nav-link{display:none;}}
+</style>
+</head>
+<body>
+<nav>
+  <a class="logo" href="/">Wand<span>ra</span></a>
+  <div class="nav-links">
+    <a class="nav-link" href="/travel-dna">My DNA</a>
+    <a class="nav-link" href="/features/live-feed">Live Feed</a>
+    <a class="nav-back" href="/dashboard">← Dashboard</a>
+  </div>
+</nav>
+<div class="hero">
+  <div class="eyebrow">✦ Vibe-Based Discovery</div>
+  <h1>Find your <em>perfect</em><br>match by feeling</h1>
+  <p class="sub">Drag the sliders to tune your mood. We rank every destination in real time — no typing needed.</p>
+</div>
+<div class="sliders-wrap">
+  <div class="card">
+    <div class="card-label">Tune your travel vibe — results update live</div>
+    <div class="srow"><div class="slabels"><span class="sl">🧘 Relaxation</span><span class="sc" id="l-adventure">Balanced</span><span class="sl">🥾 Adventure</span></div><input type="range" id="s-adventure" min="0" max="100" value="50"></div>
+    <div class="srow"><div class="slabels"><span class="sl">🌿 Off-beat</span><span class="sc" id="l-crowd">Balanced</span><span class="sl">🎉 Buzzing</span></div><input type="range" id="s-crowd" min="0" max="100" value="50"></div>
+    <div class="srow"><div class="slabels"><span class="sl">❄️ Cool</span><span class="sc" id="l-heat">Warm</span><span class="sl">☀️ Tropical</span></div><input type="range" id="s-heat" min="0" max="100" value="60"></div>
+    <div class="srow"><div class="slabels"><span class="sl">💰 Budget</span><span class="sc" id="l-luxury">Mid-range</span><span class="sl">✦ Luxury</span></div><input type="range" id="s-luxury" min="0" max="100" value="40"></div>
+    <div class="srow"><div class="slabels"><span class="sl">🏛 Culture</span><span class="sc" id="l-nature">Mixed</span><span class="sl">🌊 Nature</span></div><input type="range" id="s-nature" min="0" max="100" value="55"></div>
+  </div>
+</div>
+<div class="results">
+  <div class="rhdr"><div class="rtitle">Matching destinations</div><div class="rcnt" id="rcnt">—</div></div>
+  <div class="grid" id="grid"></div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const DESTS=[
+  {name:'Bali',country:'Indonesia',img:'https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=600&q=80',budget:'₹40k–80k',dur:'7–10d',tags:['Temples','Surf','Wellness','Rice'],v:{adventure:55,crowd:45,heat:88,luxury:40,nature:72}},
+  {name:'Kyoto',country:'Japan',img:'https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?w=600&q=80',budget:'₹1.2L–2L',dur:'5–8d',tags:['Temples','Food','Geishas','Bamboo'],v:{adventure:35,crowd:60,heat:50,luxury:55,nature:45}},
+  {name:'Santorini',country:'Greece',img:'https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?w=600&q=80',budget:'₹1.5L–3L',dur:'5–7d',tags:['Sunsets','Wine','Caves','Views'],v:{adventure:25,crowd:70,heat:78,luxury:80,nature:40}},
+  {name:'Patagonia',country:'Argentina',img:'https://images.unsplash.com/photo-1531761535209-83ab2f5cb340?w=600&q=80',budget:'₹1.8L–3L',dur:'10–14d',tags:['Glaciers','Trek','Wild','Silence'],v:{adventure:95,crowd:10,heat:15,luxury:30,nature:98}},
+  {name:'Maldives',country:'Indian Ocean',img:'https://images.unsplash.com/photo-1514282401047-d79a71a590e8?w=600&q=80',budget:'₹2L–5L',dur:'5–7d',tags:['Overwater','Diving','Romance','Coral'],v:{adventure:20,crowd:20,heat:92,luxury:95,nature:70}},
+  {name:'Rajasthan',country:'India',img:'https://images.unsplash.com/photo-1548013146-72479768bada?w=600&q=80',budget:'₹15k–40k',dur:'7–12d',tags:['Palaces','Camels','Markets'],v:{adventure:45,crowd:65,heat:85,luxury:50,nature:25}},
+  {name:'Iceland',country:'Nordic',img:'https://images.unsplash.com/photo-1539622106114-e0df812097eb?w=600&q=80',budget:'₹2L–4L',dur:'7–10d',tags:['Auroras','Volcanoes','Waterfalls'],v:{adventure:85,crowd:20,heat:5,luxury:45,nature:99}},
+  {name:'Amalfi Coast',country:'Italy',img:'https://images.unsplash.com/photo-1533105079780-92b9be482077?w=600&q=80',budget:'₹1.5L–3L',dur:'5–8d',tags:['Cliffs','Seafood','Villages'],v:{adventure:40,crowd:65,heat:75,luxury:72,nature:55}},
+  {name:'Chiang Mai',country:'Thailand',img:'https://images.unsplash.com/photo-1528181304800-259b08848526?w=600&q=80',budget:'₹25k–55k',dur:'5–8d',tags:['Temples','Elephants','Markets'],v:{adventure:60,crowd:55,heat:82,luxury:30,nature:65}},
+  {name:'Swiss Alps',country:'Switzerland',img:'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&q=80',budget:'₹3L–6L',dur:'7–10d',tags:['Skiing','Chalets','Peaks'],v:{adventure:80,crowd:35,heat:10,luxury:85,nature:90}},
+  {name:'Serengeti',country:'Tanzania',img:'https://images.unsplash.com/photo-1516426122078-c23e76319801?w=600&q=80',budget:'₹2.5L–5L',dur:'7–10d',tags:['Safari','Lions','Wild'],v:{adventure:90,crowd:15,heat:80,luxury:60,nature:99}},
+  {name:'Amsterdam',country:'Netherlands',img:'https://images.unsplash.com/photo-1534351590666-13e3e96b5702?w=600&q=80',budget:'₹1L–2.5L',dur:'4–6d',tags:['Canals','Bikes','Museums'],v:{adventure:35,crowd:85,heat:35,luxury:55,nature:25}},
+];
+const lblMap={adventure:['Restful','Balanced','Adventurous'],crowd:['Off-beat','Balanced','Buzzing'],heat:['Cool','Warm','Tropical'],luxury:['Budget','Mid-range','Luxury'],nature:['Cultural','Mixed','Nature']};
+const keys=['adventure','crowd','heat','luxury','nature'];
+function getLbl(v,k){return v<33?lblMap[k][0]:v<67?lblMap[k][1]:lblMap[k][2];}
+function score(d,vs){let t=0;keys.forEach(k=>{t+=(100-Math.abs(d.v[k]-vs[k]));});return Math.round(t/keys.length);}
+function render(){
+  const vs=Object.fromEntries(keys.map(k=>[k,parseInt(document.getElementById('s-'+k).value)]));
+  const sorted=DESTS.map(d=>({...d,score:score(d,vs)})).sort((a,b)=>b.score-a.score);
+  document.getElementById('rcnt').textContent=sorted.length+' destinations ranked';
+  document.getElementById('grid').innerHTML=sorted.map((d,i)=>{
+    const cls=d.score>=85?'perfect':d.score>=70?'good':'ok';
+    const lbl=d.score>=85?'✦ Perfect':d.score+'%';
+    return `<div class="dc" style="animation:fi .4s ${i*.05}s ease both">
+      <div class="di" style="background-image:url('${d.img}')">
+        <span class="badge ${cls}">${lbl}</span>
+        <div class="dinfo"><div class="dname">${d.name}</div><div class="dcountry">${d.country}</div></div>
+      </div>
+      <div class="dbody">
+        <div class="dtags">${d.tags.map(t=>`<span class="dtag">${t}</span>`).join('')}</div>
+        <div class="dstats"><span>💰 <strong>${d.budget}</strong></span><span>📅 <strong>${d.dur}</strong></span></div>
+        <div class="vbars">${keys.map(k=>`<div class="vbr"><div class="vbl">${k}</div><div class="vbt"><div class="vbf" style="width:${d.v[k]}%"></div></div></div>`).join('')}</div>
+        <div class="dbtns">
+          <button class="dbtn p" onclick="go('${d.name}','${d.country}')">Plan Trip</button>
+          <button class="dbtn g" onclick="wish('${d.name}')">♡ Save</button>
+        </div>
+      </div>
+    </div>`;}).join('');
+}
+keys.forEach(k=>{
+  document.getElementById('s-'+k).addEventListener('input',function(){
+    document.getElementById('l-'+k).textContent=getLbl(+this.value,k);
+    render();
+  });
+});
+function go(n,c){window.location.href='/dashboard?dest='+encodeURIComponent(n+', '+c);}
+function wish(n){fetch('/api/wishlist',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'include',body:JSON.stringify({destination:n})}).then(()=>toast('♡ '+n+' saved!'));}
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500);}
+render();
+</script>
+</body>
+</html>

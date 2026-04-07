@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Create Account — Wandra</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,400;1,600&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --sand:#F5EFE0;--cream:#FAF7F2;--terra:#C4622D;--terra-light:#E8855A;
+  --deep:#1A1208;--brown:#5C3D1E;--gold:#D4A843;--muted:#9C8872;
+  --white:#fff;--err:#D94040;--ok:#4A8C5C;
+  --shadow:0 24px 80px rgba(26,18,8,.18);
+}
+html,body{height:100%;}
+body{font-family:'DM Sans',sans-serif;background:var(--deep);display:flex;min-height:100vh;overflow-x:hidden;}
+
+/* LEFT */
+.left{flex:1;position:relative;overflow:hidden;display:flex;flex-direction:column;background:linear-gradient(160deg,#1a0e04 0%,#0d0a04 100%);}
+.left-bg{position:absolute;inset:0;background:url('https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=900&q=80') center/cover;opacity:.18;}
+.left-overlay{position:absolute;inset:0;background:linear-gradient(to right,rgba(26,18,8,.95) 0%,rgba(26,18,8,.4) 100%);}
+.left-content{position:relative;z-index:1;display:flex;flex-direction:column;justify-content:space-between;height:100%;padding:3rem;}
+.brand{text-decoration:none;}
+.brand-logo{font-family:'Cormorant Garamond',serif;font-size:2.2rem;font-weight:600;color:var(--terra-light);letter-spacing:-.02em;}
+.brand-logo span{font-style:italic;color:var(--sand);}
+.left-headline{margin-top:auto;}
+.left-eyebrow{font-size:.72rem;text-transform:uppercase;letter-spacing:.14em;color:var(--gold);margin-bottom:1rem;opacity:.8;}
+.left-title{font-family:'Cormorant Garamond',serif;font-size:clamp(2.8rem,4vw,4.2rem);font-weight:300;line-height:1.08;color:var(--sand);}
+.left-title em{font-style:italic;color:var(--terra-light);}
+.left-sub{color:rgba(245,239,224,.45);font-size:.9rem;line-height:1.8;margin-top:1.2rem;max-width:360px;}
+
+.perks{display:flex;flex-direction:column;gap:.8rem;margin-top:2.5rem;}
+.perk{display:flex;align-items:center;gap:.8rem;font-size:.83rem;color:rgba(245,239,224,.6);}
+.perk-dot{width:6px;height:6px;border-radius:50%;background:var(--terra-light);flex-shrink:0;}
+
+.left-footer{margin-top:3rem;padding-top:2rem;border-top:1px solid rgba(245,239,224,.08);display:flex;gap:2.5rem;}
+.trust-item{text-align:center;}
+.trust-num{font-family:'Cormorant Garamond',serif;font-size:1.6rem;font-weight:600;color:var(--terra-light);}
+.trust-label{font-size:.65rem;color:rgba(245,239,224,.35);text-transform:uppercase;letter-spacing:.06em;margin-top:.1rem;}
+
+/* RIGHT */
+.right{width:560px;min-width:480px;background:var(--cream);display:flex;align-items:flex-start;justify-content:center;padding:3rem 4rem;overflow-y:auto;}
+.form-wrapper{width:100%;max-width:420px;padding:1rem 0;}
+
+.form-top{margin-bottom:2rem;}
+.form-label-eyebrow{font-size:.7rem;text-transform:uppercase;letter-spacing:.12em;color:var(--terra);font-weight:500;margin-bottom:.5rem;}
+.form-title{font-family:'Cormorant Garamond',serif;font-size:2.4rem;font-weight:600;color:var(--deep);line-height:1.1;}
+.form-sub{font-size:.85rem;color:var(--muted);margin-top:.5rem;line-height:1.6;}
+.form-sub a{color:var(--terra);text-decoration:none;font-weight:500;}
+.form-sub a:hover{text-decoration:underline;}
+
+/* STEPS */
+.step-bar{display:flex;gap:.4rem;margin-bottom:2rem;}
+.step{flex:1;height:3px;border-radius:2px;background:rgba(92,61,30,.12);transition:background .4s;}
+.step.done{background:var(--terra);}
+.step.active{background:var(--gold);}
+.step-label{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:1.2rem;}
+
+/* SOCIAL */
+.social-btns{display:flex;gap:.8rem;margin-bottom:1.6rem;}
+.social-btn{flex:1;display:flex;align-items:center;justify-content:center;gap:.6rem;padding:.75rem;border-radius:6px;border:1px solid rgba(92,61,30,.2);background:var(--white);font-size:.82rem;font-weight:500;color:var(--deep);cursor:pointer;transition:all .2s;font-family:'DM Sans',sans-serif;}
+.social-btn:hover{border-color:var(--terra);background:var(--sand);}
+.divider{display:flex;align-items:center;gap:1rem;margin-bottom:1.6rem;}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:rgba(92,61,30,.12);}
+.divider-text{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);}
+
+/* FIELDS */
+.fields-grid{display:grid;grid-template-columns:1fr 1fr;gap:.9rem;}
+.field{margin-bottom:0;position:relative;}
+.field.full{grid-column:span 2;}
+.field label{display:block;font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;color:var(--brown);font-weight:500;margin-bottom:.35rem;}
+.field-wrap{position:relative;}
+.field input,.field select{
+  width:100%;padding:.82rem 1rem;border:1.5px solid rgba(92,61,30,.18);
+  border-radius:6px;background:var(--white);font-family:'DM Sans',sans-serif;
+  font-size:.88rem;color:var(--deep);outline:none;transition:all .2s;
+}
+.field select{cursor:pointer;}
+.field input:focus,.field select:focus{border-color:var(--terra);box-shadow:0 0 0 3px rgba(196,98,45,.1);}
+.field input.error{border-color:var(--err);}
+.field input.success{border-color:var(--ok);}
+.field-icon{position:absolute;right:.9rem;top:50%;transform:translateY(-50%);font-size:1rem;color:var(--muted);cursor:pointer;user-select:none;transition:color .2s;}
+.field-icon:hover{color:var(--deep);}
+.field-error{font-size:.7rem;color:var(--err);margin-top:.25rem;display:none;}
+.field-error.show{display:block;}
+
+/* Password strength */
+.pw-strength{margin-top:.4rem;}
+.pw-bars{display:flex;gap:3px;margin-bottom:.25rem;}
+.pw-bar{height:3px;flex:1;border-radius:2px;background:rgba(92,61,30,.1);transition:background .3s;}
+.pw-bar.weak{background:var(--err);}
+.pw-bar.medium{background:var(--gold);}
+.pw-bar.strong{background:var(--ok);}
+.pw-label{font-size:.68rem;color:var(--muted);}
+
+/* Terms */
+.terms-row{display:flex;align-items:flex-start;gap:.6rem;margin-top:1rem;margin-bottom:1.2rem;}
+.terms-row input{accent-color:var(--terra);width:15px;height:15px;margin-top:.1rem;flex-shrink:0;cursor:pointer;}
+.terms-text{font-size:.78rem;color:var(--brown);line-height:1.5;}
+.terms-text a{color:var(--terra);}
+
+/* Submit */
+.submit-btn{width:100%;padding:1rem;background:var(--terra);color:var(--white);border:none;border-radius:6px;font-family:'DM Sans',sans-serif;font-size:.95rem;font-weight:600;cursor:pointer;transition:all .25s;letter-spacing:.02em;}
+.submit-btn:hover{background:var(--brown);transform:translateY(-1px);box-shadow:0 8px 24px rgba(196,98,45,.35);}
+.submit-btn:disabled{opacity:.7;cursor:not-allowed;transform:none;}
+.btn-spinner{display:none;width:18px;height:18px;border:2px solid rgba(255,255,255,.3);border-top-color:white;border-radius:50%;animation:spin .7s linear infinite;margin:0 auto;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* Alert */
+.alert{padding:.9rem 1.1rem;border-radius:6px;font-size:.83rem;margin-bottom:1.2rem;display:none;align-items:center;gap:.7rem;line-height:1.5;}
+.alert.show{display:flex;}
+.alert.error{background:rgba(217,64,64,.08);border:1px solid rgba(217,64,64,.2);color:var(--err);}
+.alert.success{background:rgba(74,140,92,.08);border:1px solid rgba(74,140,92,.2);color:var(--ok);}
+
+/* Footer */
+.form-footer{text-align:center;margin-top:1.2rem;font-size:.75rem;color:rgba(92,61,30,.45);}
+.form-footer a{color:var(--muted);text-decoration:none;}
+.form-footer a:hover{color:var(--terra);}
+
+.toast-bar{position:fixed;top:1.5rem;right:1.5rem;z-index:999;background:var(--deep);color:var(--sand);padding:.9rem 1.4rem;border-radius:6px;font-size:.83rem;display:flex;align-items:center;gap:.6rem;box-shadow:var(--shadow);transform:translateY(-16px);opacity:0;transition:all .35s ease;pointer-events:none;}
+.toast-bar.show{transform:translateY(0);opacity:1;}
+
+@media(max-width:900px){
+  .left{display:none;}
+  .right{width:100%;min-width:0;padding:2.5rem 1.5rem;}
+  .fields-grid{grid-template-columns:1fr;}
+  .field.full{grid-column:span 1;}
+}
+</style>
+</head>
+<body>
+<div class="toast-bar" id="toast"><span id="toast-icon">✦</span><span id="toast-text"></span></div>
+
+<!-- LEFT -->
+<div class="left">
+  <div class="left-bg"></div>
+  <div class="left-overlay"></div>
+  <div class="left-content">
+    <a class="brand" href="/"><div class="brand-logo">Wand<span>ra</span></div></a>
+    <div class="left-headline">
+      <div class="left-eyebrow">✦ Join 42,000+ travelers</div>
+      <h1 class="left-title">The world is<br>yours to<br><em>explore</em></h1>
+      <p class="left-sub">Create your free account and start building trips that feel like they were designed just for you.</p>
+      <div class="perks">
+        <div class="perk"><div class="perk-dot"></div>AI-powered itinerary builder for 180+ countries</div>
+        <div class="perk"><div class="perk-dot"></div>Save destinations and build your dream wishlist</div>
+        <div class="perk"><div class="perk-dot"></div>Currency converter, packing lists & world clocks</div>
+        <div class="perk"><div class="perk-dot"></div>Earn Wandra Points on every trip you plan</div>
+        <div class="perk"><div class="perk-dot"></div>Offline access via our mobile app</div>
+      </div>
+    </div>
+    <div class="left-footer">
+      <div class="trust-item"><div class="trust-num">Free</div><div class="trust-label">Always</div></div>
+      <div class="trust-item"><div class="trust-num">🔒</div><div class="trust-label">Secure</div></div>
+      <div class="trust-item"><div class="trust-num">No spam</div><div class="trust-label">Guaranteed</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- RIGHT -->
+<div class="right">
+  <div class="form-wrapper">
+    <div class="form-top">
+      <div class="form-label-eyebrow">Create your account</div>
+      <h2 class="form-title">Join Wandra<br>for free</h2>
+      <p class="form-sub">Already have an account? <a href="/login">Sign in →</a></p>
+    </div>
+
+    <div class="alert error" id="global-error"><span>⚠</span><span id="global-error-text"></span></div>
+    <div class="alert success" id="global-success"><span>✓</span><span id="global-success-text"></span></div>
+
+    <!-- SOCIAL -->
+    <div class="social-btns">
+      <button class="social-btn" type="button" onclick="socialLogin('google')"><span>🇬</span> Google</button>
+      <button class="social-btn" type="button" onclick="socialLogin('apple')"><span>🍎</span> Apple</button>
+    </div>
+    <div class="divider"><span class="divider-text">or sign up with email</span></div>
+
+    <!-- FORM -->
+    <form id="signup-form" novalidate>
+      <div class="fields-grid">
+        <div class="field full">
+          <label for="full_name">Full Name</label>
+          <div class="field-wrap">
+            <input type="text" id="full_name" name="full_name" autocomplete="name" required minlength="2">
+          </div>
+          <div class="field-error" id="full_name-error"></div>
+        </div>
+        <div class="field full">
+          <label for="email">Email</label>
+          <div class="field-wrap">
+            <input type="email" id="email" name="email" autocomplete="email" required>
+            <span class="field-icon" id="email-status"></span>
+          </div>
+          <div class="field-error" id="email-error"></div>
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <div class="field-wrap">
+            <input type="password" id="password" name="password" autocomplete="new-password" required minlength="8" oninput="checkStrength(this.value)">
+            <span class="field-icon" onclick="togglePw('password')">👁</span>
+          </div>
+          <div class="field-error" id="password-error"></div>
+          <div class="pw-strength" id="pw-strength" style="display:none;">
+            <div class="pw-bars">
+              <div class="pw-bar" id="bar1"></div>
+              <div class="pw-bar" id="bar2"></div>
+              <div class="pw-bar" id="bar3"></div>
+              <div class="pw-bar" id="bar4"></div>
+            </div>
+            <div class="pw-label" id="pw-label"></div>
+          </div>
+        </div>
+        <div class="field">
+          <label for="confirm_password">Confirm Password</label>
+          <div class="field-wrap">
+            <input type="password" id="confirm_password" name="confirm_password" autocomplete="new-password" required>
+            <span class="field-icon" onclick="togglePw('confirm_password')">👁</span>
+          </div>
+          <div class="field-error" id="confirm_password-error"></div>
+        </div>
+        <div class="field full">
+          <label for="phone">Phone (optional)</label>
+          <div class="field-wrap">
+            <input type="tel" id="phone" name="phone" autocomplete="tel">
+          </div>
+        </div>
+        <div class="field full">
+          <label for="country">Country (optional)</label>
+          <div class="field-wrap">
+            <select id="country" name="country">
+              <option value="">Select country</option>
+              <option value="US">United States</option>
+              <option value="IN">India</option>
+              <option value="GB">United Kingdom</option>
+              <option value="CA">Canada</option>
+              <option value="AU">Australia</option>
+              <!-- Add more countries as needed -->
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="terms-row">
+        <input type="checkbox" id="terms" name="terms">
+        <div class="terms-text">I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>.</div>
+      </div>
+      <div class="field-error" id="terms-error"></div>
+      <button class="submit-btn" id="submit-btn" type="submit">
+        <span id="btn-text">Create Account</span>
+        <span class="btn-spinner" id="btn-spinner"></span>
+      </button>
+    </form>
+    <div class="form-footer">Already have an account? <a href="/login">Sign in</a></div>
+  </div>
+</div>
+
+<script>
+// ── Password strength ──
+function checkStrength(pw) {
+  const bars  = [document.getElementById('bar1'), document.getElementById('bar2'), document.getElementById('bar3'), document.getElementById('bar4')];
+  const label = document.getElementById('pw-label');
+  document.getElementById('pw-strength').style.display = pw.length > 0 ? 'block' : 'none';
+
+  let score = 0;
+  if (pw.length >= 8)  score++;
+  if (/[A-Z]/.test(pw)) score++;
+  if (/[0-9]/.test(pw)) score++;
+  if (/[^a-zA-Z0-9]/.test(pw)) score++;
+
+  const levels = ['','weak','weak','medium','strong'];
+  const labels = ['','Too weak','Could be stronger','Getting there!','Strong ✓'];
+  bars.forEach((b, i) => { b.className = 'pw-bar' + (i < score ? ' ' + levels[score] : ''); });
+  label.textContent = labels[score];
+  label.style.color = score === 4 ? 'var(--ok)' : score >= 3 ? 'var(--gold)' : 'var(--err)';
+}
+
+// ── Email debounce check ──
+let emailTimer;
+document.getElementById('email').addEventListener('input', function() {
+  clearTimeout(emailTimer);
+  const icon = document.getElementById('email-status');
+  icon.textContent = '';
+  if (!this.value) return;
+  emailTimer = setTimeout(() => {
+    if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.value)) { icon.textContent = '✓'; icon.style.color = 'var(--ok)'; }
+    else { icon.textContent = '✗'; icon.style.color = 'var(--err)'; }
+  }, 400);
+});
+
+// ── Confirm password match ──
+document.getElementById('confirm_password').addEventListener('input', function() {
+  const pw = document.getElementById('password').value;
+  if (this.value && this.value !== pw) {
+    this.classList.add('error');
+    const err = document.getElementById('confirm_password-error');
+    err.textContent = 'Passwords do not match.'; err.classList.add('show');
+  } else {
+    this.classList.remove('error');
+    document.getElementById('confirm_password-error').classList.remove('show');
+  }
+});
+
+// ── Submit ──
+document.getElementById('signup-form').addEventListener('submit', async function(e) {
+  e.preventDefault();
+  clearErrors();
+
+  const full_name       = document.getElementById('full_name').value.trim();
+  const email           = document.getElementById('email').value.trim();
+  const phone           = document.getElementById('phone').value.trim();
+  const country         = document.getElementById('country').value;
+  const password        = document.getElementById('password').value;
+  const confirm_password = document.getElementById('confirm_password').value;
+  const terms           = document.getElementById('terms').checked;
+
+  let valid = true;
+  if (!full_name || full_name.length < 2) { showFieldError('full_name','Name must be at least 2 characters.'); valid = false; }
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showFieldError('email','Please enter a valid email address.'); valid = false; }
+  if (!password || password.length < 8) { showFieldError('password','Password must be at least 8 characters.'); valid = false; }
+  else if (!/[A-Z]/.test(password)) { showFieldError('password','Must contain an uppercase letter.'); valid = false; }
+  else if (!/[0-9]/.test(password)) { showFieldError('password','Must contain a number.'); valid = false; }
+  if (password !== confirm_password) { showFieldError('confirm_password','Passwords do not match.'); valid = false; }
+  if (!terms) { showFieldError('terms','You must accept the terms to continue.'); valid = false; }
+  if (!valid) return;
+
+  setLoading(true);
+
+  try {
+    const res = await fetch('/api/signup', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        full_name,
+        email,
+        password,
+        phone,
+        country
+      })
+    });
+    const data = await res.json();
+    if (data.success || data.ok) {
+      showAlert('success', data.message || 'Account created! Redirecting...');
+      setTimeout(() => { window.location.href = data.redirect || '/login'; }, 800);
+    } else {
+      setLoading(false);
+      if (data.errors) Object.entries(data.errors).forEach(([k, v]) => showFieldError(k, v));
+      else showAlert('error', data.message || 'Something went wrong. Please try again.');
+    }
+  } catch {
+    setLoading(false);
+    showAlert('error', 'Network error. Please try again.');
+  }
+});
+
+// ── Helpers ──
+function setLoading(on) {
+  const btn = document.getElementById('submit-btn');
+  document.getElementById('btn-text').style.display = on ? 'none' : 'block';
+  document.getElementById('btn-spinner').style.display = on ? 'block' : 'none';
+  btn.disabled = on;
+}
+function showFieldError(field, msg) {
+  const input = document.getElementById(field);
+  const err   = document.getElementById(field + '-error');
+  if (input) input.classList.add('error');
+  if (err)   { err.textContent = msg; err.classList.add('show'); }
+}
+function clearFieldError(field) {
+  const input = document.getElementById(field);
+  const err   = document.getElementById(field + '-error');
+  if (input) input.classList.remove('error');
+  if (err)   err.classList.remove('show');
+}
+function clearErrors() {
+  ['full_name','email','password','confirm_password','terms'].forEach(clearFieldError);
+  document.getElementById('global-error').classList.remove('show');
+  document.getElementById('global-success').classList.remove('show');
+}
+function showAlert(type, msg) {
+  const el  = document.getElementById('global-' + type);
+  const txt = document.getElementById('global-' + type + '-text');
+  if (!el) return; txt.textContent = msg; el.classList.add('show');
+}
+function togglePw(id) {
+  const input = document.getElementById(id);
+  input.type  = input.type === 'password' ? 'text' : 'password';
+}
+function socialLogin(p) {
+  showToast('⚙ ' + p.charAt(0).toUpperCase() + p.slice(1) + ' OAuth integration coming soon!');
+}
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  document.getElementById('toast-text').textContent = msg;
+  t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 3200);
+}
+</script>
+</body>
+</body>
+</html>

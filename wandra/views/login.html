@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Sign In — Wandra</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,400;1,600&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --sand:#F5EFE0;--cream:#FAF7F2;--terra:#C4622D;--terra-light:#E8855A;
+  --deep:#1A1208;--brown:#5C3D1E;--gold:#D4A843;--muted:#9C8872;
+  --white:#fff;--err:#D94040;--ok:#4A8C5C;
+  --shadow:0 24px 80px rgba(26,18,8,.18);
+}
+html,body{height:100%;}
+body{font-family:'DM Sans',sans-serif;background:var(--deep);display:flex;min-height:100vh;overflow-x:hidden;}
+
+/* ── LEFT PANEL ── */
+.left{
+  flex:1;position:relative;overflow:hidden;display:flex;flex-direction:column;
+  background:linear-gradient(160deg,#2a1a08 0%,#0d0a04 100%);
+}
+.left-bg{
+  position:absolute;inset:0;
+  background:url('https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?w=900&q=80') center/cover;
+  opacity:.18;
+}
+.left-overlay{position:absolute;inset:0;background:linear-gradient(to right,rgba(26,18,8,.95) 0%,rgba(26,18,8,.4) 100%);}
+.left-content{position:relative;z-index:1;display:flex;flex-direction:column;justify-content:space-between;height:100%;padding:3rem;}
+
+.brand{text-decoration:none;}
+.brand-logo{font-family:'Cormorant Garamond',serif;font-size:2.2rem;font-weight:600;color:var(--terra-light);letter-spacing:-.02em;}
+.brand-logo span{font-style:italic;color:var(--sand);}
+
+.left-headline{margin-top:auto;}
+.left-eyebrow{font-size:.72rem;text-transform:uppercase;letter-spacing:.14em;color:var(--gold);margin-bottom:1rem;opacity:.8;}
+.left-title{font-family:'Cormorant Garamond',serif;font-size:clamp(2.8rem,4vw,4.5rem);font-weight:300;line-height:1.08;color:var(--sand);}
+.left-title em{font-style:italic;color:var(--terra-light);}
+.left-sub{color:rgba(245,239,224,.45);font-size:.9rem;line-height:1.8;margin-top:1.2rem;max-width:360px;}
+
+.left-stats{display:flex;gap:2.5rem;margin-top:3.5rem;padding-top:2rem;border-top:1px solid rgba(245,239,224,.08);}
+.stat-num{font-family:'Cormorant Garamond',serif;font-size:2rem;font-weight:600;color:var(--terra-light);}
+.stat-label{font-size:.72rem;color:rgba(245,239,224,.4);margin-top:.15rem;text-transform:uppercase;letter-spacing:.05em;}
+
+.left-testimonial{
+  margin-top:2.5rem;background:rgba(245,239,224,.06);
+  border:1px solid rgba(245,239,224,.1);border-radius:10px;padding:1.5rem;
+}
+.testi-text{font-family:'Cormorant Garamond',serif;font-size:1rem;font-style:italic;color:rgba(245,239,224,.7);line-height:1.65;}
+.testi-author{display:flex;align-items:center;gap:.8rem;margin-top:1rem;}
+.testi-avatar{width:32px;height:32px;border-radius:50%;background-size:cover;background-color:var(--brown);}
+.testi-name{font-size:.78rem;color:rgba(245,239,224,.5);}
+
+/* ── RIGHT PANEL ── */
+.right{
+  width:520px;min-width:460px;background:var(--cream);
+  display:flex;align-items:center;justify-content:center;
+  padding:3rem 4rem;position:relative;overflow-y:auto;
+}
+.form-wrapper{width:100%;max-width:380px;}
+
+.form-top{margin-bottom:2.5rem;}
+.form-label-eyebrow{font-size:.7rem;text-transform:uppercase;letter-spacing:.12em;color:var(--terra);font-weight:500;margin-bottom:.5rem;}
+.form-title{font-family:'Cormorant Garamond',serif;font-size:2.5rem;font-weight:600;color:var(--deep);line-height:1.1;}
+.form-sub{font-size:.85rem;color:var(--muted);margin-top:.5rem;line-height:1.6;}
+.form-sub a{color:var(--terra);text-decoration:none;font-weight:500;}
+.form-sub a:hover{text-decoration:underline;}
+
+/* ── SOCIAL LOGIN ── */
+.social-btns{display:flex;gap:.8rem;margin-bottom:1.8rem;}
+.social-btn{
+  flex:1;display:flex;align-items:center;justify-content:center;gap:.6rem;
+  padding:.75rem;border-radius:6px;border:1px solid rgba(92,61,30,.2);
+  background:var(--white);font-size:.82rem;font-weight:500;color:var(--deep);
+  cursor:pointer;transition:all .2s;font-family:'DM Sans',sans-serif;
+}
+.social-btn:hover{border-color:var(--terra);background:var(--sand);}
+.social-icon{font-size:1.1rem;}
+
+.divider{display:flex;align-items:center;gap:1rem;margin-bottom:1.8rem;}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:rgba(92,61,30,.12);}
+.divider-text{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);}
+
+/* ── FORM FIELDS ── */
+.field{margin-bottom:1.1rem;position:relative;}
+.field label{display:block;font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--brown);font-weight:500;margin-bottom:.4rem;}
+.field-wrap{position:relative;}
+.field input{
+  width:100%;padding:.85rem 1rem;border:1.5px solid rgba(92,61,30,.18);
+  border-radius:6px;background:var(--white);font-family:'DM Sans',sans-serif;
+  font-size:.92rem;color:var(--deep);outline:none;transition:all .2s;
+}
+.field input:focus{border-color:var(--terra);box-shadow:0 0 0 3px rgba(196,98,45,.1);}
+.field input.error{border-color:var(--err);box-shadow:0 0 0 3px rgba(217,64,64,.08);}
+.field input.success{border-color:var(--ok);}
+.field-icon{
+  position:absolute;right:.9rem;top:50%;transform:translateY(-50%);
+  font-size:1rem;color:var(--muted);cursor:pointer;user-select:none;transition:color .2s;
+}
+.field-icon:hover{color:var(--deep);}
+.field-error{font-size:.72rem;color:var(--err);margin-top:.3rem;display:none;}
+.field-error.show{display:block;}
+.field-hint{font-size:.72rem;color:var(--muted);margin-top:.3rem;}
+
+/* Password strength */
+.pw-strength{margin-top:.4rem;display:none;}
+.pw-strength.show{display:block;}
+.pw-bars{display:flex;gap:3px;margin-bottom:.3rem;}
+.pw-bar{height:3px;flex:1;border-radius:2px;background:rgba(92,61,30,.12);transition:background .3s;}
+.pw-bar.weak{background:var(--err);}
+.pw-bar.medium{background:var(--gold);}
+.pw-bar.strong{background:var(--ok);}
+.pw-label{font-size:.68rem;color:var(--muted);}
+
+/* ── ROW ── */
+.field-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.2rem;}
+.remember{display:flex;align-items:center;gap:.5rem;font-size:.82rem;color:var(--brown);cursor:pointer;}
+.remember input{accent-color:var(--terra);width:15px;height:15px;}
+.forgot-link{font-size:.82rem;color:var(--terra);text-decoration:none;font-weight:500;}
+.forgot-link:hover{text-decoration:underline;}
+
+/* ── SUBMIT ── */
+.submit-btn{
+  width:100%;padding:1rem;background:var(--terra);color:var(--white);
+  border:none;border-radius:6px;font-family:'DM Sans',sans-serif;
+  font-size:.95rem;font-weight:600;cursor:pointer;
+  transition:all .25s;letter-spacing:.02em;position:relative;overflow:hidden;
+}
+.submit-btn:hover{background:var(--brown);transform:translateY(-1px);box-shadow:0 8px 24px rgba(196,98,45,.35);}
+.submit-btn:active{transform:translateY(0);}
+.submit-btn:disabled{opacity:.7;cursor:not-allowed;transform:none;}
+.btn-spinner{display:none;width:18px;height:18px;border:2px solid rgba(255,255,255,.3);border-top-color:white;border-radius:50%;animation:spin .7s linear infinite;margin:0 auto;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* ── ALERT ── */
+.alert{
+  padding:.9rem 1.1rem;border-radius:6px;font-size:.83rem;margin-bottom:1.2rem;
+  display:none;align-items:center;gap:.7rem;line-height:1.5;
+}
+.alert.show{display:flex;}
+.alert.error{background:rgba(217,64,64,.08);border:1px solid rgba(217,64,64,.2);color:var(--err);}
+.alert.success{background:rgba(74,140,92,.08);border:1px solid rgba(74,140,92,.2);color:var(--ok);}
+.alert-icon{font-size:1rem;flex-shrink:0;}
+
+/* ── FOOTER ── */
+.form-footer{text-align:center;margin-top:1.5rem;font-size:.78rem;color:rgba(92,61,30,.5);}
+.form-footer a{color:var(--muted);text-decoration:none;}
+.form-footer a:hover{color:var(--terra);}
+
+/* ── QUERY TOASTS ── */
+.toast-bar{
+  position:fixed;top:1.5rem;right:1.5rem;z-index:999;
+  background:var(--deep);color:var(--sand);padding:.9rem 1.4rem;
+  border-radius:6px;font-size:.83rem;display:flex;align-items:center;gap:.6rem;
+  box-shadow:var(--shadow);transform:translateY(-16px);opacity:0;
+  transition:all .35s ease;pointer-events:none;
+}
+.toast-bar.show{transform:translateY(0);opacity:1;}
+
+@media(max-width:900px){
+  .left{display:none;}
+  .right{width:100%;min-width:0;padding:2.5rem 1.8rem;}
+}
+</style>
+</head>
+<body>
+<div class="toast-bar" id="toast"><span id="toast-icon">✦</span><span id="toast-text"></span></div>
+
+<!-- LEFT PANEL -->
+<div class="left">
+  <div class="left-bg"></div>
+  <div class="left-overlay"></div>
+  <div class="left-content">
+    <a class="brand" href="/"><div class="brand-logo">Wand<span>ra</span></div></a>
+    <div class="left-headline">
+      <div class="left-eyebrow">✦ Your travel companion</div>
+      <h1 class="left-title">Every journey<br>starts with a<br><em>single step</em></h1>
+      <p class="left-sub">Sign in to access your personalised itineraries, saved destinations, and travel tools — all in one place.</p>
+      <div class="left-stats">
+        <div><div class="stat-num">180+</div><div class="stat-label">Countries</div></div>
+        <div><div class="stat-num">42k+</div><div class="stat-label">Travelers</div></div>
+        <div><div class="stat-num">4.9★</div><div class="stat-label">Rating</div></div>
+      </div>
+    </div>
+    <div class="left-testimonial">
+      <div class="testi-text">"Wandra planned our Kyoto trip down to the hour. It was like having a local friend who knows everything."</div>
+      <div class="testi-author">
+        <div class="testi-avatar" style="background-image:url('https://i.pravatar.cc/64?img=12')"></div>
+        <div class="testi-name">Priya M. · Mumbai, India</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- RIGHT PANEL -->
+<div class="right">
+  <div class="form-wrapper">
+    <div class="form-top">
+      <div class="form-label-eyebrow">Welcome back</div>
+      <h2 class="form-title">Sign in to<br>Wandra</h2>
+      <p class="form-sub">Don't have an account? <a href="/signup">Create one free →</a></p>
+    </div>
+
+    <div class="alert error" id="global-error"><span class="alert-icon">⚠</span><span id="global-error-text"></span></div>
+    <div class="alert success" id="global-success"><span class="alert-icon">✓</span><span id="global-success-text"></span></div>
+
+    <!-- SOCIAL -->
+    <div class="social-btns">
+      <button class="social-btn" onclick="socialLogin('google')"><span class="social-icon">🇬</span> Google</button>
+      <button class="social-btn" onclick="socialLogin('apple')"><span class="social-icon">🍎</span> Apple</button>
+    </div>
+    <div class="divider"><span class="divider-text">or continue with email</span></div>
+
+    <!-- FORM -->
+    <form id="login-form" novalidate>
+      <div class="field">
+        <label for="email">Email Address</label>
+        <div class="field-wrap">
+          <input type="email" id="email" name="email" placeholder="you@example.com" autocomplete="email"/>
+          <span class="field-icon" id="email-icon">✉</span>
+        </div>
+        <div class="field-error" id="email-error"></div>
+      </div>
+
+      <div class="field">
+        <label for="password">Password</label>
+        <div class="field-wrap">
+          <input type="password" id="password" name="password" placeholder="Your password" autocomplete="current-password" style="padding-right:2.8rem"/>
+          <span class="field-icon" id="pw-toggle" onclick="togglePw('password','pw-toggle')">👁</span>
+        </div>
+        <div class="field-error" id="password-error"></div>
+      </div>
+
+      <div class="field-row">
+        <label class="remember"><input type="checkbox" id="remember" name="remember"/> Remember me</label>
+        <a class="forgot-link" href="/forgot-password">Forgot password?</a>
+      </div>
+
+      <button type="submit" class="submit-btn" id="submit-btn">
+        <span id="btn-text">Sign In →</span>
+        <div class="btn-spinner" id="btn-spinner"></div>
+      </button>
+    </form>
+
+    <div class="form-footer">
+      By signing in you agree to our <a href="#">Terms</a> &amp; <a href="#">Privacy Policy</a>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── URL param messages ──
+const params = new URLSearchParams(location.search);
+if (params.get('expired'))    showAlert('success','Your session expired. Please sign in again.');
+if (params.get('verified'))   showAlert('success','Email verified! You can now sign in.');
+if (params.get('reset'))      showAlert('success','Password reset successfully. Sign in with your new password.');
+if (params.get('verifyFail')) showAlert('error','Verification link is invalid or expired.');
+
+// ── Form submit ──
+document.getElementById('login-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  clearErrors();
+
+  const email    = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+  const remember = document.getElementById('remember').checked;
+
+  let valid = true;
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showFieldError('email', 'Please enter a valid email.'); valid = false; }
+  if (!password) { showFieldError('password', 'Password is required.'); valid = false; }
+  if (!valid) return;
+
+  setLoading(true);
+
+  try {
+    const res  = await fetch('/api/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password, remember })
+    });
+    const data = await res.json();
+
+    if (data.success) {
+      window.location.href = "/home.html";
+    } else {
+      setLoading(false);
+      if (data.errors) Object.entries(data.errors).forEach(([k, v]) => showFieldError(k, v));
+      else showAlert('error', data.message || 'Something went wrong.');
+    }
+  } catch {
+    setLoading(false);
+    showAlert('error', 'Network error. Please try again.');
+  }
+});
+
+// ── Real-time validation ──
+document.getElementById('email').addEventListener('blur', function() {
+  if (this.value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.value))
+    showFieldError('email', 'Please enter a valid email address.');
+  else clearFieldError('email');
+});
+
+// ── Helpers ──
+function setLoading(on) {
+  const btn = document.getElementById('submit-btn');
+  const txt = document.getElementById('btn-text');
+  const spn = document.getElementById('btn-spinner');
+  btn.disabled = on; txt.style.display = on ? 'none' : 'block'; spn.style.display = on ? 'block' : 'none';
+}
+
+function showFieldError(field, msg) {
+  const input = document.getElementById(field);
+  const err   = document.getElementById(field + '-error');
+  if (input) input.classList.add('error');
+  if (err)   { err.textContent = msg; err.classList.add('show'); }
+}
+
+function clearFieldError(field) {
+  const input = document.getElementById(field);
+  const err   = document.getElementById(field + '-error');
+  if (input) input.classList.remove('error');
+  if (err)   err.classList.remove('show');
+}
+
+function clearErrors() {
+  ['email','password'].forEach(clearFieldError);
+  document.getElementById('global-error').classList.remove('show');
+  document.getElementById('global-success').classList.remove('show');
+}
+
+function showAlert(type, msg) {
+  const el = document.getElementById('global-' + type);
+  const txt = document.getElementById('global-' + type + '-text');
+  if (!el) return;
+  txt.textContent = msg; el.classList.add('show');
+}
+
+function togglePw(inputId, iconId) {
+  const input = document.getElementById(inputId);
+  const icon  = document.getElementById(iconId);
+  if (input.type === 'password') { input.type = 'text'; icon.textContent = '🙈'; }
+  else { input.type = 'password'; icon.textContent = '👁'; }
+}
+
+function socialLogin(provider) {
+  showToast('⚙ ' + provider.charAt(0).toUpperCase() + provider.slice(1) + ' OAuth integration coming soon!');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  document.getElementById('toast-text').textContent = msg;
+  t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 3200);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Trip Clash Detector — Wandra</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,600;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{--sand:#F5EFE0;--terra:#C4622D;--terra-l:#E8855A;--deep:#1A1208;--brown:#5C3D1E;--gold:#D4A843;--muted:#9C8872;--ok:#4A8C5C;--warn:#D4A843;--err:#D94040;}
+body{font-family:'DM Sans',sans-serif;background:var(--deep);color:var(--sand);min-height:100vh;}
+body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.03'/%3E%3C/svg%3E");opacity:.6;}
+nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:1.1rem 3rem;display:flex;justify-content:space-between;align-items:center;background:rgba(26,18,8,.85);backdrop-filter:blur(20px);border-bottom:1px solid rgba(245,239,224,.06);}
+.logo{font-family:'Cormorant Garamond',serif;font-size:1.8rem;font-weight:600;color:var(--terra-l);text-decoration:none;}
+.logo span{font-style:italic;color:var(--sand);}
+.nb{background:rgba(245,239,224,.08);border:1px solid rgba(245,239,224,.12);color:var(--sand);padding:.45rem 1rem;border-radius:4px;font-size:.75rem;text-decoration:none;}
+.page{max-width:800px;margin:0 auto;padding:8rem 2rem 5rem;position:relative;z-index:1;}
+.hero{text-align:center;margin-bottom:3.5rem;}
+.eyebrow{font-size:.7rem;text-transform:uppercase;letter-spacing:.14em;color:var(--gold);margin-bottom:1rem;}
+h1{font-family:'Cormorant Garamond',serif;font-size:clamp(2.5rem,5vw,4rem);font-weight:300;line-height:1.06;margin-bottom:.8rem;}
+h1 em{font-style:italic;color:var(--terra-l);}
+.sub{color:rgba(245,239,224,.4);font-size:.9rem;line-height:1.8;max-width:460px;margin:0 auto;}
+/* Form card */
+.form-card{background:rgba(245,239,224,.04);border:1px solid rgba(245,239,224,.08);border-radius:16px;padding:2.5rem;}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;margin-bottom:1.5rem;}
+.fg{display:flex;flex-direction:column;gap:.4rem;}
+.fg.full{grid-column:span 2;}
+label{font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;color:rgba(245,239,224,.35);}
+input,select{padding:.8rem 1rem;background:rgba(245,239,224,.06);border:1px solid rgba(245,239,224,.1);border-radius:6px;color:var(--sand);font-family:'DM Sans',sans-serif;font-size:.88rem;outline:none;transition:border-color .2s;}
+input::placeholder{color:rgba(245,239,224,.25);}
+input:focus,select:focus{border-color:rgba(196,98,45,.5);}
+select option{background:var(--deep);}
+.check-btn{width:100%;padding:1rem;background:linear-gradient(135deg,var(--terra),var(--brown));color:#fff;border:none;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:.92rem;font-weight:600;cursor:pointer;transition:all .2s;letter-spacing:.02em;}
+.check-btn:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(196,98,45,.4);}
+/* Results */
+.results{margin-top:2.5rem;display:flex;flex-direction:column;gap:1rem;}
+.clash{padding:1.2rem 1.4rem;border-radius:10px;border-left:4px solid;display:flex;gap:1rem;align-items:flex-start;animation:slideIn .35s ease;}
+@keyframes slideIn{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:none}}
+.clash.critical{background:rgba(217,64,64,.08);border-color:var(--err);}
+.clash.warning{background:rgba(212,168,67,.07);border-color:var(--warn);}
+.clash.good{background:rgba(74,140,92,.07);border-color:var(--ok);}
+.clash-icon{font-size:1.3rem;flex-shrink:0;margin-top:.1rem;}
+.clash-title{font-size:.88rem;font-weight:600;color:var(--sand);margin-bottom:.3rem;}
+.clash.critical .clash-title{color:#F4A0A0;}
+.clash.warning .clash-title{color:var(--gold);}
+.clash.good .clash-title{color:#8BC4A0;}
+.clash-body{font-size:.8rem;color:rgba(245,239,224,.5);line-height:1.65;}
+.clash-tip{display:inline-block;margin-top:.5rem;padding:.3rem .7rem;border-radius:100px;font-size:.72rem;font-weight:500;cursor:pointer;transition:all .2s;}
+.clash.critical .clash-tip{background:rgba(217,64,64,.15);color:#F4A0A0;border:1px solid rgba(217,64,64,.25);}
+.clash.warning .clash-tip{background:rgba(212,168,67,.12);color:var(--gold);border:1px solid rgba(212,168,67,.25);}
+.clash.good .clash-tip{background:rgba(74,140,92,.12);color:#8BC4A0;border:1px solid rgba(74,140,92,.25);}
+.score-banner{background:rgba(245,239,224,.04);border:1px solid rgba(245,239,224,.08);border-radius:12px;padding:1.5rem;text-align:center;margin-bottom:1rem;}
+.score-num{font-family:'Cormorant Garamond',serif;font-size:3.5rem;font-weight:600;line-height:1;}
+.score-label{font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:rgba(245,239,224,.4);margin-top:.3rem;}
+.score-bar{height:6px;background:rgba(245,239,224,.08);border-radius:3px;overflow:hidden;margin:1rem 0 .3rem;}
+.score-bar-fill{height:100%;border-radius:3px;transition:width 1s cubic-bezier(.34,1.56,.64,1);}
+@media(max-width:600px){.form-grid{grid-template-columns:1fr;}.fg.full{grid-column:span 1;}.page{padding:7rem 1.5rem 4rem;}}
+</style>
+</head>
+<body>
+<nav>
+  <a class="logo" href="/">Wand<span>ra</span></a>
+  <a class="nb" href="/dashboard">← Dashboard</a>
+</nav>
+<div class="page">
+  <div class="hero">
+    <div class="eyebrow">⚠ Trip Intelligence</div>
+    <h1>Clash <em>Detector</em></h1>
+    <p class="sub">Before you book — check if your dates clash with monsoons, price surges, peak crowds, or local holidays. We'll warn you and suggest better windows.</p>
+  </div>
+  <div class="form-card">
+    <div class="form-grid">
+      <div class="fg full">
+        <label>Destination</label>
+        <select id="dest">
+          <option value="">Choose a destination…</option>
+          <option value="bali">Bali, Indonesia</option>
+          <option value="kyoto">Kyoto, Japan</option>
+          <option value="maldives">Maldives</option>
+          <option value="rajasthan">Rajasthan, India</option>
+          <option value="patagonia">Patagonia, Argentina</option>
+          <option value="iceland">Iceland</option>
+          <option value="santorini">Santorini, Greece</option>
+          <option value="chiang_mai">Chiang Mai, Thailand</option>
+          <option value="swiss_alps">Swiss Alps</option>
+        </select>
+      </div>
+      <div class="fg">
+        <label>Arrival Date</label>
+        <input type="date" id="arr" />
+      </div>
+      <div class="fg">
+        <label>Departure Date</label>
+        <input type="date" id="dep" />
+      </div>
+      <div class="fg">
+        <label>Travelers</label>
+        <input type="number" id="travelers" value="2" min="1" max="20" />
+      </div>
+      <div class="fg">
+        <label>Budget per Person (₹)</label>
+        <input type="number" id="budget" placeholder="e.g. 80000" />
+      </div>
+    </div>
+    <button class="check-btn" onclick="runCheck()">Check My Dates ✦</button>
+  </div>
+  <div class="results" id="results"></div>
+</div>
+
+<script>
+// Data: months 0-11, each dest has issues per month
+const DATA={
+  bali:{name:'Bali',issues:{
+    10:[{type:'critical',icon:'🌧',title:'Peak Monsoon Season',body:'October–November is Bali\'s wettest period. Expect daily downpours, flooding in Ubud, and limited beach visibility. Many dive sites close.',tip:'Shift to April–June: same heat, dry skies',savings:'₹0 saved but far better experience'}],
+    11:[{type:'critical',icon:'🌧',title:'Heavy Monsoon',body:'November sees the most rainfall of the year. Terraces are beautiful but slippery. Many waterfall trails close.',tip:'Shift to May: lush without the floods',savings:null}],
+    6:[{type:'warning',icon:'🎉',title:'Mid-July Price Surge',body:'July school holidays drive hotel prices up by 35–60%. Seminyak villas are near fully booked.',tip:'Go mid-June or mid-August instead',savings:'Saves ₹15,000–₹30,000'}],
+    7:[{type:'warning',icon:'🎉',title:'Peak Tourist Season',body:'August is the single busiest month. Kuta beach is wall-to-wall. Temple queues are 45–90 minutes.',tip:null,savings:null}],
+    3:[{type:'good',icon:'✓',title:'Excellent timing',body:'April is Bali\'s sweet spot: dry season just beginning, prices haven\'t peaked, crowds are manageable, and rice terraces are brilliant green.',tip:null,savings:null}],
+    4:[{type:'good',icon:'✓',title:'Ideal month',body:'May is Bali at its absolute best. Shoulder season prices, perfect weather, and Ubud is stunning. Highly recommended.',tip:null,savings:null}],
+  }},
+  kyoto:{name:'Kyoto',issues:{
+    2:[{type:'warning',icon:'🌸',title:'Cherry Blossom Rush',body:'Late March/early April sees Kyoto\'s most extreme crowd levels. Maruyama Park is shoulder-to-shoulder. Hotels sell out 6 months in advance.',tip:'Visit late November for autumn foliage instead',savings:'Saves ₹20,000+ on accommodation'}],
+    3:[{type:'critical',icon:'👥',title:'Golden Week approaching',body:'Late April leads into Golden Week (Apr 29–May 5) — Japan\'s biggest holiday. Tourist numbers triple. Book 6+ months ahead or avoid entirely.',tip:'Shift to early April before crowds peak',savings:null}],
+    4:[{type:'critical',icon:'🎌',title:'Golden Week — extreme crowds',body:'May 1–5 is the most crowded week in Japan\'s calendar. Every bullet train and hotel is full. Prices surge 3×.',tip:'Avoid May 1–7 entirely',savings:'Could save ₹40,000–₹60,000'}],
+    10:[{type:'warning',icon:'🍁',title:'Autumn Foliage Rush',body:'Mid-November foliage brings enormous crowds. Arashiyama bamboo grove and Kinkaku-ji are extremely congested.',tip:null,savings:null}],
+    1:[{type:'good',icon:'❄️',title:'Winter — hidden gem season',body:'February is cold but magical. Temples in snow, zero queues, lowest hotel prices of the year. Layer up and go.',tip:null,savings:null}],
+    8:[{type:'good',icon:'✓',title:'Relatively pleasant',body:'September is warm but the August heat has eased. Crowds are manageable and prices are moderate.',tip:null,savings:null}],
+  }},
+  maldives:{name:'Maldives',issues:{
+    4:[{type:'critical',icon:'🌊',title:'Monsoon Season Begins',body:'May–October is the wet season. Snorkelling visibility drops significantly, many water villas close, and inter-island transfers are disrupted by rough seas.',tip:'Shift to November–April: the dry season',savings:'Far better value and conditions'}],
+    5:[{type:'critical',icon:'⛈',title:'Peak Monsoon',body:'June sees the most rough weather. Overwater bungalows can feel isolated rather than luxurious. Activities very limited.',tip:null,savings:null}],
+    11:[{type:'good',icon:'✓',title:'Peak Season — and worth it',body:'December–April is the Maldives at its finest. Calm seas, 30m+ visibility for diving, and all resorts fully open. Book 3 months ahead.',tip:null,savings:null}],
+    1:[{type:'good',icon:'✓',title:'Ideal February',body:'February has the best combination of calm weather, excellent visibility, and slightly lower prices than December.',tip:null,savings:null}],
+    9:[{type:'warning',icon:'💰',title:'Mid-season shoulder pricing',body:'October is the transitional month — weather improving but prices still at monsoon-season lows. Risk/reward is decent.',tip:'Check weather forecasts 2 weeks before',savings:'Saves 30–40% vs peak season'}],
+  }},
+  rajasthan:{name:'Rajasthan',issues:{
+    3:[{type:'critical',icon:'🌡',title:'Extreme Heat Warning',body:'April–July sees temperatures reach 45–48°C in Jaisalmer and Jodhpur. Outdoor sightseeing is genuinely dangerous between 11am–5pm.',tip:'Visit October–February: perfect weather',savings:null}],
+    4:[{type:'critical',icon:'🌡',title:'Peak Summer Heat',body:'May is the hottest month. Most foreigners avoid Rajasthan entirely. Holi in March is the last sensible time before heat becomes oppressive.',tip:null,savings:null}],
+    6:[{type:'critical',icon:'🌧',title:'Monsoon begins',body:'July–September brings sand-dust storms followed by monsoon. Many desert camps and forts close.',tip:null,savings:null}],
+    9:[{type:'good',icon:'✓',title:'Festival season begins',body:'October–November is ideal. Diwali and Pushkar Camel Fair fall here. Temperatures are perfect and the desert is spectacular after monsoon.',tip:null,savings:null}],
+    11:[{type:'good',icon:'✓',title:'Golden season',body:'December is peak season for a reason: clear blue skies, 20–25°C days, no humidity. Jaipur Literature Festival is in January.',tip:null,savings:null}],
+  }},
+  iceland:{name:'Iceland',issues:{
+    5:[{type:'good',icon:'🌅',title:'Midnight Sun Season',body:'June–August brings 24-hour daylight and the most accessible roads. Highlands (F-roads) open from mid-June.',tip:null,savings:null}],
+    10:[{type:'good',icon:'🌌',title:'Northern Lights Season',body:'October–March is prime aurora season. Combine with cheap shoulder prices and fewer tourists.',tip:null,savings:null}],
+    0:[{type:'warning',icon:'❄️',title:'Extreme winter conditions',body:'January road closures are common. The Ring Road is often impassable. Rent a 4WD only.',tip:'Shift to October for auroras + safe roads',savings:null}],
+    2:[{type:'warning',icon:'🚗',title:'F-roads all closed',body:'March: highlands and F-roads completely inaccessible. The Ring Road is operational but many waterfalls are frozen solid.',tip:null,savings:null}],
+  }},
+  default:{issues:{}}
+};
+
+function getMonth(dateStr){return new Date(dateStr).getMonth();}
+function getDays(a,b){return Math.round((new Date(b)-new Date(a))/(1000*60*60*24));}
+
+function runCheck(){
+  const dest=document.getElementById('dest').value;
+  const arr=document.getElementById('arr').value;
+  const dep=document.getElementById('dep').value;
+  const travelers=parseInt(document.getElementById('travelers').value)||1;
+  const budget=parseInt(document.getElementById('budget').value)||0;
+
+  if(!dest||!arr||!dep){
+    alert('Please fill in destination, arrival, and departure dates.');return;
+  }
+  const d=DATA[dest]||DATA.default;
+  const month=getMonth(arr);
+  const days=getDays(arr,dep);
+  const issues=(d.issues&&d.issues[month])||[];
+
+  // Build results
+  const results=document.getElementById('results');
+  let score=100;
+  if(!issues.length){
+    results.innerHTML=`<div class="score-banner">
+      <div class="score-num" style="color:#8BC4A0">92</div>
+      <div class="score-label">Trip score — great timing</div>
+      <div class="score-bar"><div class="score-bar-fill" style="width:92%;background:#4A8C5C"></div></div>
+    </div>
+    <div class="clash good">
+      <div class="clash-icon">✅</div>
+      <div><div class="clash-title">No major clashes found</div><div class="clash-body">Your dates look good for ${d.name||dest}! No monsoons, extreme heat, major festivals, or price surges detected for this period. You're good to go.</div></div>
+    </div>`;
+  } else {
+    const criticals=issues.filter(i=>i.type==='critical').length;
+    score=criticals>0?Math.max(20,60-criticals*20):75;
+    const scoreColor=score>=75?'#8BC4A0':score>=50?var_gold:'#F4A0A0';
+    const clashHtml=issues.map(issue=>`
+      <div class="clash ${issue.type}">
+        <div class="clash-icon">${issue.icon}</div>
+        <div>
+          <div class="clash-title">${issue.title}</div>
+          <div class="clash-body">${issue.body}${issue.savings?'<br><br><strong style="color:rgba(245,239,224,.7)">'+issue.savings+'</strong>':''}</div>
+          ${issue.tip?`<div class="clash-tip">💡 ${issue.tip}</div>`:''}
+        </div>
+      </div>`).join('');
+    results.innerHTML=`<div class="score-banner">
+      <div class="score-num" style="color:${score>=75?'#8BC4A0':score>=50?'#D4A843':'#F4A0A0'}">${score}</div>
+      <div class="score-label">Trip score — ${score>=75?'looks good':score>=50?'some concerns':'reconsider dates'}</div>
+      <div class="score-bar"><div class="score-bar-fill" style="width:${score}%;background:${score>=75?'#4A8C5C':score>=50?'#D4A843':'#D94040'}" id="score-fill"></div></div>
+      <div style="font-size:.72rem;color:rgba(245,239,224,.3);margin-top:.3rem">${days} days · ${travelers} traveler${travelers>1?'s':''}</div>
+    </div>${clashHtml}`;
+    setTimeout(()=>{document.getElementById('score-fill').style.width=score+'%';},50);
+  }
+}
+// Set default dates
+const today=new Date();
+const nxt=new Date(today);nxt.setDate(today.getDate()+60);
+document.getElementById('arr').value=nxt.toISOString().split('T')[0];
+const end=new Date(nxt);end.setDate(nxt.getDate()+7);
+document.getElementById('dep').value=end.toISOString().split('T')[0];
+function var_gold(){return '#D4A843';}
+</script>
+</body>
+</html>
